@@ -31,7 +31,7 @@ export const metadata = localizedMetadata('en', '/about', 'About | Sudi M. David
 
 const PAGE_COPY = {
   en: {
-    portrait: 'Portrait studio', about: 'About', tagline: 'Refusing the official explanation.',
+    about: 'About', tagline: 'Refusing the official explanation.',
     intro: 'I’m Sudi, a software engineer in Lubumbashi. I build and run DevOps and cloud systems for banks, lenders, schools and agricultural supply chains: software other people’s work depends on.',
     available: 'Available for work', biography: 'Biography',
     bio1: 'Philosophy got there before software did. It taught me to ask what would have to be true for an explanation to hold. I still ask that question at work, especially when a payment looks fine in the logs and the person waiting for it tells a different story.',
@@ -46,7 +46,7 @@ const PAGE_COPY = {
     interests: ['Education', 'Facebook Developer Challenge, 2018', 'Languages', 'Currently'],
   },
   fr: {
-    portrait: 'Portrait', about: 'À propos', tagline: 'Ne pas se contenter de l’explication officielle.',
+    about: 'À propos', tagline: 'Ne pas se contenter de l’explication officielle.',
     intro: 'Je suis Sudi, ingénieur logiciel à Lubumbashi. Je conçois et exploite des systèmes DevOps et cloud pour des banques, des organismes de crédit, des écoles et des filières agricoles : des logiciels dont le travail des autres dépend.',
     available: 'Disponible pour de nouveaux projets', biography: 'Biographie',
     bio1: 'La philosophie est arrivée avant le logiciel. Elle m’a appris à demander ce qui doit être vrai pour qu’une explication tienne. Je me pose encore cette question au travail, surtout lorsqu’un paiement paraît correct dans les journaux techniques alors que la personne qui l’attend raconte une autre histoire.',

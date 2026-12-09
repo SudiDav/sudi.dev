@@ -9,7 +9,6 @@ import './about-hero.css'
 const PORTRAIT_CUTOUT = '/images/sudi-cutout.webp'
 
 type AboutHeroCopy = {
-  portrait: string
   about: string
   tagline: string
   intro: string
@@ -28,11 +27,11 @@ type AboutHeroProps = {
 
 export function AboutHero({ copy, locale, segment, name, location, portraitSrc }: AboutHeroProps) {
   return (
-    <section className="about-portrait-studio ink-band" aria-label={copy.portrait}>
+    <section className="about-portrait-studio ink-band">
       <div className="about-hero__copy">
-        <p className="about-hero__path">
-          <span aria-hidden="true">~</span>
-          <span aria-hidden="true">/</span>
+        <p className="about-hero__path" aria-hidden="true">
+          <span>~</span>
+          <span>/</span>
           <span className="about-hero__segment">{segment}</span>
         </p>
         <h1 className="about-hero__title">{copy.about}</h1>
