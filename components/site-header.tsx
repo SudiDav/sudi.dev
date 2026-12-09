@@ -21,7 +21,7 @@ const LANGUAGES = [
 
 function LanguageFlag({ locale }: { locale: SiteLocale }) {
   return (
-    <svg aria-hidden="true" width="22" height="15" viewBox="0 0 60 30" preserveAspectRatio="none" className="rounded-sm">
+    <svg aria-hidden="true" width="21" height="14" viewBox="0 0 60 30" preserveAspectRatio="none" className="rounded-[2px]">
       {locale === 'en' ? (
         <>
           <path fill="#012169" d="M0 0h60v30H0z" />
@@ -41,7 +41,7 @@ function LanguageFlag({ locale }: { locale: SiteLocale }) {
   )
 }
 
-const languageSegment = 'grid size-8 place-items-center rounded-full'
+const languageSegment = 'grid place-items-center rounded-[3px]'
 
 /**
  * Design: "Header" — ROW, padding [16,48], space-between, 1px bottom border.
@@ -118,7 +118,7 @@ export function SiteHeader({ locale = 'en', languagePath }: {
             <div
               role="group"
               aria-label={french ? 'Langue' : 'Language'}
-              className="flex items-center gap-0.5 rounded-full border border-border bg-bg-card p-0.5"
+              className="flex items-center gap-1.5 rounded-full border border-border bg-bg-card px-2 py-1.5"
             >
               {LANGUAGES.map(({ locale: option, name }) => option === locale ? (
                 <span
@@ -126,7 +126,7 @@ export function SiteHeader({ locale = 'en', languagePath }: {
                   lang={option}
                   title={name}
                   aria-current="true"
-                  className={`${languageSegment} bg-accent-dim ring-1 ring-inset ring-accent`}
+                  className={`${languageSegment} ring-1 ring-accent ring-offset-1 ring-offset-bg-card`}
                 >
                   <LanguageFlag locale={option} />
                   <span className="sr-only">{name}</span>
@@ -139,7 +139,7 @@ export function SiteHeader({ locale = 'en', languagePath }: {
                   lang={option}
                   aria-label={name}
                   title={name}
-                  className={`${languageSegment} opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+                  className={`${languageSegment} opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
                 >
                   <LanguageFlag locale={option} />
                 </a>

@@ -55,11 +55,11 @@ describe('about page professional profile', () => {
     expect(html).toContain('+243 817 334 881')
   })
 
-  it('keeps the configured portrait inside the portrait studio frame', async () => {
+  it('shows the cut-out of the configured portrait inside the portrait studio frame', async () => {
     const html = await renderPage()
 
     expect(html).toContain('about-portrait-studio')
-    expect(html).toContain('%2Fimages%2Fsudi.jpeg')
+    expect(html).toContain('%2Fimages%2Fsudi-cutout.webp')
   })
 
   it('presents the configured portrait as a shallow, keyboard-operable relief', async () => {

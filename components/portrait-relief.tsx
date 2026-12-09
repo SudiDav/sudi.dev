@@ -7,6 +7,8 @@ import './portrait-relief.css'
 
 type PortraitReliefProps = {
   src: string
+  /** Image shown until the relief loads, such as a cut-out made from `src`; defaults to `src`. */
+  stillSrc?: string
   alt: string
   expectedSourceSha256: string
   sizes?: string
@@ -23,7 +25,7 @@ function limit(value: number) {
 }
 
 export function PortraitRelief({
-  src, alt, expectedSourceSha256, sizes = '(max-width: 1024px) 100vw, 360px', priority = true, locale = 'en',
+  src, stillSrc, alt, expectedSourceSha256, sizes = '(max-width: 1024px) 100vw, 360px', priority = true, locale = 'en',
 }: PortraitReliefProps) {
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -260,7 +262,7 @@ export function PortraitRelief({
   return (
     <div className={`portrait-relief${loaded ? ' portrait-relief--loaded' : ''}`} ref={stageRef} data-portrait-relief>
       <Image
-        src={src}
+        src={stillSrc ?? src}
         alt={loaded ? '' : alt}
         fill
         sizes={sizes}
