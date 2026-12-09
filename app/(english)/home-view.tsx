@@ -21,6 +21,7 @@ import portraitReliefManifest from '@/components/portrait-relief-manifest.json'
 import { getPublishedPosts, getProjects } from '@/lib/content'
 import { getBookingUrl, getLocalizedSiteSettings, socialUrl } from '@/lib/site'
 import { localePath, type SiteLocale } from '@/lib/locale'
+import './ink-page.css'
 import './home-room.css'
 
 const TECH_STACK = ['C#', '.NET', 'TypeScript', 'React', 'NestJS', 'Vue', 'PostgreSQL', 'Docker', 'RabbitMQ']
@@ -55,11 +56,11 @@ export async function HomeView({ locale }: { locale: SiteLocale }) {
   const ContactAction = bookingUrl ? OutboundLink : 'a'
 
   return (
-    <div className="home-portfolio-page flex min-h-screen flex-col bg-bg-primary">
+    <div className="home-portfolio-page ink-page flex min-h-screen flex-col bg-bg-primary">
       <SiteHeader locale={locale} />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1">
-        <section className="home-world-hero home-orbit-hero px-4 md:px-6 lg:px-12">
+        <section className="home-world-hero home-orbit-hero ink-band px-4 md:px-6 lg:px-12">
           <div className="home-world-intro">
             <PhilosophicalIdentity name={settings.displayName} locale={locale} />
 

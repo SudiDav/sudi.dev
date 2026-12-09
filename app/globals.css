@@ -13,6 +13,19 @@
   --border: #2A2A35;
   --border-hover: #3A3A48;
 
+  /* Brand ink-blue band: home and About heroes and their header, in both themes. */
+  --ink: #172537;
+  --ink-deep: #142235;
+  --ink-raised: #22334b;
+  --ink-raised-hover: #2b405b;
+  --ink-line: rgb(255 255 255 / 12%);
+  --ink-control-line: rgb(255 255 255 / 20%);
+  --ink-text: #f3f5f8;
+  --ink-text-secondary: #c4cfde;
+  --ink-link: #dbe3ef;
+  --ink-accent: #aac3ff;
+  --ink-muted: #8293ad;
+
   /* Code blocks (lib/highlight.ts): accent-blue keywords, teal types, amber strings. */
   --code-foreground: #C8CAD6;
   --code-token-keyword: #8FA9E6;

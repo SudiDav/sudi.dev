@@ -1,0 +1,61 @@
+.ink-page .site-header {
+  position: relative;
+  z-index: 4;
+  border-color: var(--ink-line);
+  background: var(--ink);
+}
+.ink-page .site-header nav a,
+.ink-page .site-header nav > a {
+  color: var(--ink-link);
+}
+.ink-page .site-header nav a:hover,
+.ink-page .site-header nav > a:hover {
+  background-color: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+.ink-page .site-header nav a[aria-current='page'] {
+  background-color: rgb(170 195 255 / 14%);
+  color: var(--ink-accent);
+}
+.ink-page .site-header nav button,
+.ink-page .site-header nav [role='group'] {
+  border-color: var(--ink-control-line);
+  background-color: var(--ink-raised);
+  color: var(--ink-link);
+}
+.ink-page .site-header nav button:hover {
+  border-color: rgb(255 255 255 / 35%);
+  background-color: var(--ink-raised-hover);
+  color: #fff;
+}
+.ink-page .site-header nav button svg.text-accent { color: var(--ink-accent); }
+.ink-page .site-header nav button svg.text-text-tertiary { color: var(--ink-muted); }
+.ink-page .site-header nav [role='group'] [aria-current='true'] {
+  --tw-ring-color: var(--ink-accent);
+  --tw-ring-offset-color: var(--ink-raised);
+}
+.ink-page .site-header .logo-mark-sculpture {
+  filter: brightness(1.2) saturate(1.16) drop-shadow(0 2px 5px rgb(0 0 0 / 28%));
+}
+.ink-page .site-header .logo-mark-wordmark {
+  filter: brightness(1.55) saturate(1.12);
+}
+.ink-page .mobile-navigation {
+  border-color: var(--ink-line);
+  background: var(--ink);
+}
+
+.ink-band {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(ellipse at 76% 22%, rgb(82 112 158 / 16%), transparent 42%),
+    linear-gradient(115deg, var(--ink), var(--ink-deep) 72%, var(--ink));
+  color: var(--ink-text);
+  isolation: isolate;
+}
+.light .ink-band {
+  background-color: #1d2d43;
+  background-image:
+    radial-gradient(ellipse at 76% 22%, rgb(128 158 206 / 23%), transparent 42%),
+    linear-gradient(115deg, #1d2d43, var(--ink) 72%, #1b2b40);
+}

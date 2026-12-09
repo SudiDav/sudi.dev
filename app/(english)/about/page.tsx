@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import {
   GraduationCap,
   Trophy,
@@ -11,7 +10,6 @@ import {
   Server,
   Container,
 } from 'lucide-react'
-import { LocationBadge } from '@/components/location-badge'
 import { OutboundLink } from '@/components/outbound-link'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
@@ -26,16 +24,15 @@ import { getSettings, socialUrl } from '@/lib/site'
 import type { SiteLocale } from '@/lib/locale'
 import { localizedMetadata } from '@/lib/locale'
 import { CareerStepper } from '@/components/career-stepper/career-stepper'
-import { PortraitRelief } from '@/components/portrait-relief'
-import portraitReliefManifest from '@/components/portrait-relief-manifest.json'
-import './about-room.css'
+import { AboutHero } from './about-hero'
+import '../ink-page.css'
 
 export const metadata = localizedMetadata('en', '/about', 'About | Sudi M. David', 'Sudi M. David explores the systems behind everyday life through software, philosophy, writing and 3D design from Lubumbashi.')
 
 const PAGE_COPY = {
   en: {
-    portrait: 'Portrait studio', about: 'About', tagline: 'Explore the systems behind everything.',
-    intro: 'I’m Sudi. I build software, make things in 3D and write about technology and philosophy. I’m as curious about how a thought takes shape as I am about how a machine works.',
+    about: 'About', tagline: 'Refusing the official explanation.',
+    intro: 'I’m Sudi, a software engineer in Lubumbashi. I build and run DevOps and cloud systems for banks, lenders, schools and agricultural supply chains: software other people’s work depends on.',
     available: 'Available for work', biography: 'Biography',
     bio1: 'Philosophy got there before software did. It taught me to ask what would have to be true for an explanation to hold. I still ask that question at work, especially when a payment looks fine in the logs and the person waiting for it tells a different story.',
     bio2: 'Some questions turn into essays. I’ve written about attention and about what we give someone when we give them our time. Others are easier to explore by making something. The little universe on my homepage is one of those experiments, built in Blender with Python.',
@@ -49,8 +46,8 @@ const PAGE_COPY = {
     interests: ['Education', 'Facebook Developer Challenge, 2018', 'Languages', 'Currently'],
   },
   fr: {
-    portrait: 'Portrait', about: 'À propos', tagline: 'Explorer les systèmes qui façonnent notre quotidien.',
-    intro: 'Je suis Sudi. Je crée des logiciels, des objets en 3D et j’écris sur la technologie et la philosophie. La naissance d’une idée m’intrigue autant que le fonctionnement d’une machine.',
+    about: 'À propos', tagline: 'Ne pas se contenter de l’explication officielle.',
+    intro: 'Je suis Sudi, ingénieur logiciel à Lubumbashi. Je conçois et exploite des systèmes DevOps et cloud pour des banques, des organismes de crédit, des écoles et des filières agricoles : des logiciels dont le travail des autres dépend.',
     available: 'Disponible pour de nouveaux projets', biography: 'Biographie',
     bio1: 'La philosophie est arrivée avant le logiciel. Elle m’a appris à demander ce qui doit être vrai pour qu’une explication tienne. Je me pose encore cette question au travail, surtout lorsqu’un paiement paraît correct dans les journaux techniques alors que la personne qui l’attend raconte une autre histoire.',
     bio2: 'Certaines questions deviennent des essais. J’ai écrit sur l’attention et sur ce que nous offrons lorsque nous donnons du temps à quelqu’un. D’autres s’explorent plus facilement en fabriquant quelque chose. Le petit univers de ma page d’accueil est l’une de ces expériences, créé avec Blender et Python.',
@@ -199,7 +196,6 @@ export default async function AboutPage({ locale = 'en' }: { locale?: SiteLocale
   const settings = await getSettings()
   const location = locale === 'fr' ? settings.location.replace('DR Congo', 'RDC') : settings.location
   const portraitSrc = settings.portrait || settings.avatar
-  const portraitReliefReady = portraitSrc === portraitReliefManifest.source
   const socials = (
     [
       { kind: 'github' as const, label: 'GitHub', Icon: GithubIcon },
@@ -210,52 +206,18 @@ export default async function AboutPage({ locale = 'en' }: { locale?: SiteLocale
   ).filter(({ kind }) => Boolean(settings.social[kind]))
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg-primary">
+    <div className="ink-page flex min-h-screen flex-col overflow-x-clip bg-bg-primary">
       <SiteHeader locale={locale} />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1">
-        {/* Hero Section — ROW, padding [48,120], gap 56, centred */}
-        <section className="about-portrait-studio" aria-label={copy.portrait}>
-          <div className="about-portrait-studio__copy">
-            <h1 className="about-portrait-studio__title">{copy.about}</h1>
-            <h2 className="font-display text-[28px] leading-[1.3] font-bold">
-              {copy.tagline}
-            </h2>
-            <p className="text-[16px] leading-[1.65]">
-              {copy.intro}
-            </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="inline-flex items-center gap-2 rounded-full bg-accent-dim px-3.5 py-2 font-mono text-xs font-medium text-accent">
-                {copy.available}
-              </span>
-              <LocationBadge location={location} locale={locale} />
-            </div>
-          </div>
-
-          <figure className="about-portrait-studio__frame">
-            <div className="about-portrait-studio__opening">
-              {portraitReliefReady ? (
-                <PortraitRelief
-                  key={portraitSrc}
-                  src={portraitSrc}
-                  alt={settings.displayName}
-                  expectedSourceSha256={portraitReliefManifest.sourceSha256}
-                  locale={locale}
-                />
-              ) : (
-                <Image
-                  src={portraitSrc}
-                  alt={settings.displayName}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 340px"
-                  className="about-portrait-studio__image"
-                  priority
-                />
-              )}
-            </div>
-            <figcaption className="about-portrait-studio__caption">{settings.displayName}</figcaption>
-          </figure>
-        </section>
+        <AboutHero
+          copy={copy}
+          locale={locale}
+          segment={locale === 'fr' ? 'à-propos' : 'about'}
+          name={settings.displayName}
+          location={location}
+          portraitSrc={portraitSrc}
+        />
 
         <section aria-label={copy.biography} className={`flex flex-col gap-5 py-10 ${PAGE_GUTTER}`}>
           <div className="max-w-[70ch] space-y-4">
