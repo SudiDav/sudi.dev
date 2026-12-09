@@ -90,7 +90,7 @@
   border: 1px solid var(--ink-line);
   border-radius: 24px;
   background:
-    radial-gradient(circle at 50% 38%, rgb(96 126 188 / 42%), transparent 62%),
+    radial-gradient(ellipse 95% 70% at 68% 12%, rgb(128 158 214 / 24%), transparent 70%),
     linear-gradient(180deg, var(--ink-raised), var(--ink-deep));
   box-shadow: 0 24px 60px rgb(4 10 20 / 45%);
 }
@@ -98,6 +98,9 @@
 .about-portrait-studio .portrait-relief { background: transparent; }
 .about-portrait-studio .portrait-relief__fallback,
 .about-hero__photo { object-fit: cover; object-position: 50% 28%; }
+.about-portrait-studio .portrait-relief__fallback,
+.about-portrait-studio .portrait-relief__canvas,
+.about-hero__photo { mask-image: linear-gradient(180deg, #000 76%, transparent 100%); }
 
 .about-hero__caption { color: var(--ink-link); font: 13px/1.5 var(--font-mono); }
 .about-hero__tag { color: var(--ink-accent); }
