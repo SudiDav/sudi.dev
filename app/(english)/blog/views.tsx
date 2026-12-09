@@ -22,7 +22,8 @@ import { localePath, type SiteLocale } from '@/lib/locale'
 import { getLocalizedSiteSettings, getSettings, socialUrl } from '@/lib/site'
 import { formatPostDate } from '@/lib/format'
 import { listBlogPosts, POST_FILTERS, selectFeaturedPost } from '@/lib/filters'
-import './blog-room.css'
+import '../ink-page.css'
+import './blog-hero.css'
 import './article-room.css'
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -129,46 +130,46 @@ export async function BlogIndexView({
     : undefined
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg-primary">
+    <div className="ink-page flex min-h-screen flex-col overflow-x-clip bg-bg-primary">
       <SiteHeader locale={locale} />
 
       <main className="reading-desk-page mx-auto w-full max-w-[1440px] flex-1">
-        <section
-          className={`reading-desk-featured ${PAGE_GUTTER} ${showFeatured ? '' : 'reading-desk-featured--compact'}`}
-          aria-label={french ? 'Espace de lecture du blog' : 'Blog reading desk'}
-        >
-          <div className="reading-desk-featured__intro">
-            <h1 className="reading-desk-featured__title">Blog</h1>
-            <p>
+        <section className={`blog-hero ink-band ${showFeatured ? '' : 'blog-hero--compact'}`}>
+          <div className="blog-hero__intro">
+            <p className="blog-hero__path" aria-hidden="true">
+              <span>~</span><span>/</span><span className="blog-hero__segment">blog</span>
+            </p>
+            <h1 className="blog-hero__title">Blog</h1>
+            <p className="blog-hero__lede">
               {french
                 ? 'Des réflexions sur les logiciels, les systèmes et la dimension humaine de leur création.'
                 : 'Thoughts on software, systems, and the human side of building things.'}
             </p>
           </div>
           {showFeatured ? (
-            <div className="reading-desk-featured__book">
+            <div className="blog-hero__book">
               <FeaturedBlogCard post={featured} locale={locale} />
             </div>
           ) : null}
           {showFeatured ? (
-            <div className="reading-desk-featured__reading">
-              <h2 className="reading-desk-reading__heading">
+            <div className="blog-hero__recent">
+              <h2 className="blog-hero__recent-heading">
                 {french ? 'Articles récents' : 'Recent articles'}
               </h2>
-              <ul className="reading-desk-list">
+              <ul className="blog-hero__list">
                 {deskReading.map((post) => (
                   <li key={post.slug}>
-                    <Link href={localePath(locale, `/blog/${post.slug}`)} className="reading-desk-list__link">
-                      <span className="reading-desk-list__title">{post.title}</span>
-                      <span className="reading-desk-list__meta">
+                    <Link href={localePath(locale, `/blog/${post.slug}`)} className="blog-hero__link">
+                      <span className="blog-hero__link-title">{post.title}</span>
+                      <span className="blog-hero__link-meta">
                         {categoryLabel(post.category, locale)} <span aria-hidden="true">·</span> {post.readingTime}
                       </span>
-                      <span className="reading-desk-list__arrow" aria-hidden="true">↗</span>
+                      <span className="blog-hero__link-arrow" aria-hidden="true">↗</span>
                     </Link>
                   </li>
                 ))}
               </ul>
-              <a className="reading-desk-featured__all" href="#all-articles">
+              <a className="blog-hero__archive" href="#all-articles">
                 {french ? 'Parcourir les archives' : 'Browse the archive'} <span aria-hidden="true">→</span>
               </a>
             </div>
@@ -252,7 +253,7 @@ export async function ArticleView({ slug, locale }: { slug: string; locale: Site
   ])
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg-primary">
+    <div className="ink-page flex min-h-screen flex-col bg-bg-primary">
       <SiteHeader locale={locale} languagePath={!french && !hasFrenchPair ? '/blog' : undefined} />
 
       <main className="article-reading-room mx-auto w-full max-w-[1440px] flex-1">
