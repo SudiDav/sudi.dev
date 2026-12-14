@@ -52,6 +52,7 @@ function RequestForm({ today, locale, contact, close }: RequestFormProps) {
   const [start, setStart] = useState<Date>()
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const issuedAt = useRef<string | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const french = locale === 'fr'
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -98,7 +99,10 @@ function RequestForm({ today, locale, contact, close }: RequestFormProps) {
       setError(timeError)
       return
     }
+    // A lost response must not change the calendar timestamp on retry.
+    issuedAt.current ??= now.toISOString()
     const request: CallRequest = {
+      issuedAt: issuedAt.current,
       email: String(data.get('email')).trim(),
       note: String(data.get('note')).trim(),
       startsAt: start.toISOString(),
@@ -183,7 +187,9 @@ function RequestForm({ today, locale, contact, close }: RequestFormProps) {
       </fieldset>
       {step !== 'time' && (
         <p role="status" className="text-sm leading-relaxed text-text-secondary">
-          {french ? 'Je vous répondrai par e-mail pour confirmer le créneau.' : 'I’ll reply by email to confirm the time.'}
+          {french
+            ? 'Je recevrai une invitation par e-mail. L’appel sera confirmé si j’accepte le créneau.'
+            : 'I’ll receive a calendar invitation by email. The call is confirmed only if I accept.'}
         </p>
       )}
       {error && <p role="alert" className="text-sm font-medium">{error}</p>}

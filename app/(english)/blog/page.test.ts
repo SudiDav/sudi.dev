@@ -25,7 +25,6 @@ vi.mock('@/components/featured-blog-card', () => ({ FeaturedBlogCard: () => null
 vi.mock('@/components/article-item', () => ({ ArticleItem: () => null }))
 vi.mock('@/components/tech-badge', () => ({ TechBadge: () => null }))
 vi.mock('@/components/newsletter-form', () => ({ NewsletterForm: () => null }))
-vi.mock('@/components/layout', () => ({ PAGE_GUTTER: '' }))
 
 import { BlogSearch } from '@/components/blog-search'
 import { ArticleItem } from '@/components/article-item'

@@ -1,3 +1,4 @@
+import { callRequestBody } from './call-request'
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import {
   addToAudience,
@@ -82,6 +83,15 @@ describe('email', () => {
   })
 
   describe('notifyCallRequest', () => {
+    const call = {
+      email: 'visitor@example.com',
+      issuedAt: '2026-12-14T13:03:27.345Z',
+      startsAt: '2026-12-17T14:03:00.000Z',
+      locale: 'en' as const,
+      timeZone: 'Africa/Lubumbashi',
+      note: 'I would like a call.',
+    }
+
     beforeEach(() => {
       process.env.RESEND_API_KEY = 're_test_key'
       process.env.CONTACT_EMAIL = 'owner@sudi.dev'
@@ -93,7 +103,8 @@ describe('email', () => {
     ] as const)('sends an owner notification in %s with the visitor as reply-to', async (locale, subject, body) => {
       sendMock.mockResolvedValueOnce({ data: { id: 'email_123' }, error: null })
 
-      await expect(notifyCallRequest(' visitor@example.com ', body, locale)).resolves.toEqual({ sent: true })
+      const message = { ...call, note: body, locale }
+      await expect(notifyCallRequest({ ...message, email: ' visitor@example.com ' })).resolves.toEqual({ sent: true })
 
       expect(sendMock).toHaveBeenCalledWith(
         {
@@ -101,7 +112,12 @@ describe('email', () => {
           to: 'owner@sudi.dev',
           replyTo: 'visitor@example.com',
           subject,
-          text: body,
+          text: callRequestBody(message),
+          attachments: [{
+            content: expect.any(String),
+            contentType: 'text/calendar; method=REQUEST; charset=UTF-8',
+            filename: 'invite.ics',
+          }],
         },
         { idempotencyKey: expect.stringMatching(/^call-request-[a-f0-9]{64}$/) },
       )
@@ -110,14 +126,16 @@ describe('email', () => {
     it('uses the same opaque key for identical retries and changes it when the payload identity changes', async () => {
       sendMock.mockResolvedValue({ data: { id: 'email_123' }, error: null })
 
-      await notifyCallRequest('visitor@example.com', 'I would like a call.', 'en')
-      await notifyCallRequest('visitor@example.com', 'I would like a call.', 'en')
-      await notifyCallRequest('other@example.com', 'I would like a call.', 'en')
-      await notifyCallRequest('visitor@example.com', 'A different message.', 'en')
-      await notifyCallRequest('visitor@example.com', 'I would like a call.', 'fr')
+      await notifyCallRequest(call)
+      await notifyCallRequest(call)
+      await notifyCallRequest({ ...call, email: 'other@example.com' })
+      await notifyCallRequest({ ...call, note: 'A different message.' })
+      await notifyCallRequest({ ...call, locale: 'fr' })
+      await notifyCallRequest({ ...call, startsAt: '2026-12-17T18:03:00.000Z' })
+      await notifyCallRequest({ ...call, issuedAt: '2026-12-14T14:28:00.000Z' })
 
       process.env.CONTACT_EMAIL = 'another-owner@sudi.dev'
-      await notifyCallRequest('visitor@example.com', 'I would like a call.', 'en')
+      await notifyCallRequest(call)
 
       const firstKey = sendMock.mock.calls[0][1].idempotencyKey
       expect(sendMock.mock.calls[1][1].idempotencyKey).toBe(firstKey)
@@ -129,24 +147,24 @@ describe('email', () => {
 
     it('returns soft failures for missing configuration, errors, throws, and missing provider acceptance', async () => {
       delete process.env.RESEND_API_KEY
-      await expect(notifyCallRequest('visitor@example.com', 'Hello', 'en')).resolves.toMatchObject({ sent: false })
+      await expect(notifyCallRequest(call)).resolves.toMatchObject({ sent: false })
       expect(sendMock).not.toHaveBeenCalled()
 
       process.env.RESEND_API_KEY = 're_test_key'
       delete process.env.CONTACT_EMAIL
       delete process.env.ADMIN_EMAIL
-      await expect(notifyCallRequest('visitor@example.com', 'Hello', 'en')).resolves.toMatchObject({ sent: false })
+      await expect(notifyCallRequest(call)).resolves.toMatchObject({ sent: false })
       expect(sendMock).not.toHaveBeenCalled()
 
       process.env.CONTACT_EMAIL = 'owner@sudi.dev'
       sendMock.mockResolvedValueOnce({ data: null, error: { message: 'provider rejected' } })
-      await expect(notifyCallRequest('visitor@example.com', 'Hello', 'en')).resolves.toEqual({ sent: false, reason: 'provider rejected' })
+      await expect(notifyCallRequest(call)).resolves.toEqual({ sent: false, reason: 'provider rejected' })
 
       sendMock.mockRejectedValueOnce(new Error('network down'))
-      await expect(notifyCallRequest('visitor@example.com', 'Hello', 'en')).resolves.toEqual({ sent: false, reason: 'network down' })
+      await expect(notifyCallRequest(call)).resolves.toEqual({ sent: false, reason: 'network down' })
 
       sendMock.mockResolvedValueOnce({ data: null, error: null })
-      await expect(notifyCallRequest('visitor@example.com', 'Hello', 'en')).resolves.toMatchObject({ sent: false })
+      await expect(notifyCallRequest(call)).resolves.toMatchObject({ sent: false })
     })
   })
 
@@ -160,6 +178,7 @@ describe('email', () => {
     const payload = sendMock.mock.calls.at(-1)![0] as Record<string, string>
     expect(payload.to).toBe('contact@sudi.dev')
     expect(payload.subject).toContain('reader@example.com')
+    expect(payload).not.toHaveProperty('attachments')
     expect(sendMock.mock.calls.at(-1)).toHaveLength(2)
     expect(sendMock.mock.calls.at(-1)![1]).toMatchObject({ idempotencyKey: expect.any(String) })
   })
