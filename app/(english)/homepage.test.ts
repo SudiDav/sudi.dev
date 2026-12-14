@@ -2,18 +2,37 @@ import { renderToReadableStream } from 'react-dom/server'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import HomePage from './page'
 import FrenchHomePage from '@/app/fr/page'
-import { getSettings } from '@/lib/site'
+import * as site from '@/lib/site'
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
 }))
 
-describe('homepage project invitations', () => {
+describe.each([
+  {
+    locale: 'en' as const,
+    page: HomePage,
+    invitation: 'I help teams build new software and improve the systems they already use.',
+    label: 'Request a free 30-minute call',
+    panel: 'Have a project in mind?',
+    proof: 'Selected client work',
+  },
+  {
+    locale: 'fr' as const,
+    page: FrenchHomePage,
+    invitation: 'J’aide les équipes à créer de nouveaux logiciels et à améliorer les systèmes qu’elles utilisent déjà.',
+    label: 'Demander un appel gratuit de 30 minutes',
+    panel: 'Vous avez un projet en tête ?',
+    proof: 'Quelques projets clients',
+  },
+])('$locale homepage project invitations', ({ locale, page, invitation, label, panel, proof }) => {
   let markup: string
   let intro: string
 
   beforeAll(async () => {
-    const stream = await renderToReadableStream(await HomePage())
+    const settings = await site.getLocalizedSiteSettings(locale)
+    vi.spyOn(site, 'getLocalizedSiteSettings').mockResolvedValueOnce({ ...settings, bookingUrls: {} })
+    const stream = await renderToReadableStream(await page())
     await stream.allReady
     markup = await new Response(stream).text()
     const sceneStart = markup.indexOf('class="portfolio-world"')
@@ -22,27 +41,23 @@ describe('homepage project invitations', () => {
   })
 
   it('invites software projects across industries', () => {
-    expect(intro).toContain('I help teams build new software and improve the systems they already use.')
+    expect(intro).toContain(invitation)
   })
 
-  it('links to a free 30-minute project call request at the configured email address', async () => {
-    const { email } = await getSettings()
+  it('offers one direct call request in the hero without a second contact panel', async () => {
+    const { email } = await site.getSettings()
 
     expect(email).toBe('hello@sudi.dev')
-    expect(intro).toContain('href="#contact"')
-    expect(intro).toContain('Discuss a project')
-    expect(markup).toContain('id="contact"')
-    expect(markup).toContain('Have a project in mind?')
-    expect(markup).toContain('Request a free 30-minute call')
-    expect(markup).toContain(`href="mailto:${email}?subject=Free%2030-minute%20project%20call"`)
+    expect(intro).toContain('id="contact"')
+    expect(intro).toMatch(/<button [^>]*aria-haspopup="dialog"[^>]*>/)
+    expect(intro).not.toContain('mailto:')
+    expect(intro).toContain(email)
+    expect(intro).toContain(label)
+    expect(markup.match(/id="contact"/g)).toHaveLength(1)
+    expect(markup).not.toContain(panel)
   })
 
-  it('omits the client proof lines from both homepages', async () => {
-    const frenchStream = await renderToReadableStream(await FrenchHomePage())
-    await frenchStream.allReady
-    const frenchMarkup = await new Response(frenchStream).text()
-
-    expect(markup).not.toContain('Selected client work')
-    expect(frenchMarkup).not.toContain('Quelques projets clients')
+  it('omits the client proof lines', () => {
+    expect(markup).not.toContain(proof)
   })
 })

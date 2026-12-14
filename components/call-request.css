@@ -1,0 +1,67 @@
+.call-request {
+  margin: auto;
+  width: min(26rem, 100vw - 1.5rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  color-scheme: dark;
+  overscroll-behavior: contain;
+  box-shadow: 0 25px 90px rgb(0 0 0 / 35%);
+}
+.light .call-request { color-scheme: light; }
+.call-request::backdrop { background: rgb(5 11 21 / 72%); }
+.call-icon, .call-day {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.call-icon { width: 36px; }
+.call-icon:hover:enabled, .call-request input:enabled + .call-day:hover { background: var(--bg-elevated); }
+.call-icon:disabled, .call-request input:disabled + .call-day { opacity: 0.35; cursor: default; }
+.call-request input[aria-current="date"] + .call-day { box-shadow: inset 0 0 0 1px var(--accent); }
+.call-request .call-primary,
+.call-request input:checked + .call-day, .call-request input:checked + .call-day:hover {
+  color: white;
+  background: color-mix(in srgb, var(--accent) 85%, var(--ink));
+  font-weight: 600;
+}
+.call-request button:focus-visible, .call-request .call-input:focus-visible,
+.call-request input:focus-visible + .call-day {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-height: 660px) {
+  .call-request form { padding: 12px; gap: 8px; }
+  .call-request h2 { font-size: 20px; line-height: 1.25; }
+  .call-day { height: 32px; }
+}
+
+.call-primary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.call-primary:enabled:hover { opacity: 0.95; }
+.call-primary:disabled { cursor: wait; opacity: 0.75; }
+.call-input {
+  padding: 9px 12px;
+  border: 1px solid var(--border-hover);
+  border-radius: 12px;
+  background: var(--bg-primary);
+  font-size: 16px;
+  font-weight: 400;
+}
+.call-edit { cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.home-world-intro button:focus-visible { outline: 2px solid var(--ink-accent); outline-offset: 4px; }

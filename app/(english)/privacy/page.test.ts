@@ -31,6 +31,7 @@ describe('Privacy room', () => {
 
     expect(html).toContain('privacy-reading-room__paper')
     expect(html).toContain('What I collect')
+    expect(html).toContain('If you request a call')
     expect(html).toContain('mailto:hello@sudi.dev')
     expect(html).toContain('href="/privacy"')
   })
@@ -41,7 +42,8 @@ describe('Privacy room', () => {
     expect(html).toContain('Confidentialité')
     expect(html).toContain('Ce que je collecte')
     expect(html).toContain('Qui d’autre intervient')
-    expect(html).toContain('30 octobre 2026')
+    expect(html).toContain('14 décembre 2026')
+    expect(html).toContain('Si vous demandez un appel')
     expect(html).not.toContain('What I collect')
     expect(html).not.toContain('Having it removed')
   })
