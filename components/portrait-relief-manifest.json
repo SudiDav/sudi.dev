@@ -1,6 +1,6 @@
 {
   "source": "/images/sudi.jpeg",
-  "sourceSha256": "d55da712c70a72c98070477f8c8584ef563ca5daa92b63d56bbda55f70d3bd09",
+  "sourceSha256": "9e8d0dc1eb1d9acb90579246af52a411eccfb49f2bdaa3c8b7281a10d0a5adfd",
   "model": "/models/sudi-portrait-relief.glb",
   "texture": {
     "width": 513,
@@ -9,7 +9,7 @@
   },
   "depth": {
     "faceAndShoulderRelief": true,
-    "zRange": 0.1269
+    "zRange": 0.12717
   },
   "vision": true,
   "matte": "Vision person segmentation"

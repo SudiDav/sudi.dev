@@ -1,0 +1,55 @@
+.location-tiles {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: min(26.25rem, 100dvh - 13rem);
+  border-radius: 1rem;
+  background: var(--bg-secondary);
+}
+
+.location-tiles--preview { height: 9.375rem; }
+.location-tiles .leaflet-container { background: var(--ink); }
+
+/* Recolour only the street tiles, keeping controls and the pin crisp. */
+.location-tiles .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) contrast(.88) brightness(1.5);
+  opacity: .78;
+}
+
+.light .location-tiles .leaflet-container { background: var(--ink-link); }
+.light .location-tiles .leaflet-tile-pane { filter: grayscale(1); }
+
+.location-tiles .location-pin::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-45deg);
+  border: 2px solid var(--ink-text);
+  border-radius: 50% 50% 50% 0;
+  background: radial-gradient(circle, var(--ink-text) 0 25%, var(--accent) 28%);
+  box-shadow: -2px 2px 6px var(--ink-deep);
+}
+
+.location-tiles .leaflet-bar a {
+  background: var(--ink-text);
+  color: var(--ink-deep);
+}
+
+.location-tiles .leaflet-bar a:hover { background: var(--ink-link); }
+
+.location-credits {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  padding: 2px 12px 2px 6px;
+  border-top-left-radius: .375rem;
+  color: var(--ink-deep);
+  background: var(--ink-text);
+  font: 500 .6875rem/1.45 var(--font-sans);
+}
+
+.location-credits:hover { text-decoration: underline; }

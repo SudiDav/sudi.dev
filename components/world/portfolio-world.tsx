@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { MoveHorizontal, Pause, Play } from 'lucide-react'
 import type { SiteLocale } from '@/lib/locale'
 import { WORLD_SECTORS, type SectorId } from './world-data'
 import type { WorldEngine } from './world-engine'
@@ -72,18 +72,25 @@ export function PortfolioWorld({ locale = 'en' }: { locale?: SiteLocale } = {}) 
             selfLeader.current?.setAttribute('y2', String(selfY - 10))
             for (const side of [-1, 1]) {
               const group = points.filter(point => (point.x < 0.5 ? -1 : 1) === side).sort((a, b) => a.y - b.y)
-              let previousY = 30
-              for (const point of group) {
+              const spacing = 42
+              let previousY = 24 - spacing
+              for (const [index, point] of group.entries()) {
                 const label = labels.current.get(point.id)
                 if (!label) continue
                 const px = point.x * width
                 const py = point.y * height
                 const half = label.offsetWidth / 2
-                const desiredX = side < 0 ? Math.min(px - 48, width * 0.22) : Math.max(px + 48, width * 0.78)
-                const x = Math.max(half + 10, Math.min(width - half - 10, desiredX))
-                const y = Math.min(height - 25, Math.max(previousY + 36, py - 8))
+                // Give the planet room, even when its label hits the edge of a phone.
+                const distance = half + 22
+                const desiredX = side < 0 ? Math.min(px - distance, width * 0.22) : Math.max(px + distance, width * 0.78)
+                const x = Math.max(half + 6, Math.min(width - half - 6, desiredX))
+                const crowded = (x - px) * side < half + 16
+                const desiredY = crowded ? py + (py < height / 2 ? -38 : 38) : py - 8
+                const lastY = height - 24 - spacing * (group.length - index - 1)
+                const y = Math.min(lastY, Math.max(previousY + spacing, desiredY))
                 previousY = y
                 label.dataset.side = side < 0 ? 'left' : 'right'
+                label.dataset.tip = y > height / 2 ? 'above' : 'below'
                 label.style.left = `${x}px`
                 label.style.top = `${y}px`
                 const line = leaders.current.get(point.id)
@@ -168,31 +175,46 @@ export function PortfolioWorld({ locale = 'en' }: { locale?: SiteLocale } = {}) 
             ? 'Univers en 3D. Le yin et le yang surplombent le logo Sudi, entouré de cinq planètes au-dessus d’une galaxie spirale.'
             : '3D universe: a yin and yang symbol above the Sudi logo, labelled I am, among five planets over a spiral galaxy. Drag to rotate. Tap the symbol or press Space to bounce.'}
           aria-describedby="world-instructions" />
-        {status === 'ready' && (
-          <button className="world-motion-toggle" type="button" aria-label={motionLabel} title={motionLabel} aria-pressed={paused}
-            onClick={() => { engine.current?.setPaused(!paused); setPaused(!paused) }}>{paused ? <Play size={14} /> : <Pause size={14} />}</button>
-        )}
+
         <svg className="world-label-leaders" aria-hidden="true">
           {WORLD_SECTORS.map(item => <line key={item.id} ref={node => { if (node) leaders.current.set(item.id, node); else leaders.current.delete(item.id) }} />)}
           <line ref={selfLeader} />
         </svg>
         <span ref={selfLabel} className="world-self-label" aria-hidden="true">{french ? 'Je suis' : 'I am'}</span>
-      <div className="world-sector-list" role="group" aria-label={french ? 'De l’émotion à la réalité, une philosophie personnelle' : 'Emotion to reality: a personal philosophy'}>
-        {sectors.map(item => (
-          <button type="button" key={item.id} ref={node => { if (node) labels.current.set(item.id, node); else labels.current.delete(item.id) }} aria-label={item.label} aria-describedby={`reflection-${item.id}`} aria-pressed={selected === item.id}
-            onFocus={event => { if (event.currentTarget.matches(':focus-visible')) { clearTimeout(dismissTimer.current); setExplained(item.id) } }}
-            onBlur={() => setExplained(null)}
-            onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setExplained(null) } }}
-            onClick={() => { select(item.id); setExplained(item.id) }}>
-            {item.label}
-            <span id={`reflection-${item.id}`} role="tooltip" className="world-explanation" hidden={explained !== item.id}
-              onPointerEnter={() => clearTimeout(dismissTimer.current)} onPointerLeave={() => setExplained(null)}>
-              {item.description}
-            </span>
+        <div className="world-sector-list" role="group" aria-label={french ? 'De l’émotion à la réalité, une philosophie personnelle' : 'Emotion to reality: a personal philosophy'}>
+          {sectors.map(item => (
+            <button type="button" key={item.id} ref={node => { if (node) labels.current.set(item.id, node); else labels.current.delete(item.id) }} aria-label={item.label} aria-describedby={`reflection-${item.id}`} aria-pressed={selected === item.id}
+              onFocus={event => { if (event.currentTarget.matches(':focus-visible')) { clearTimeout(dismissTimer.current); setExplained(item.id) } }}
+              onBlur={() => setExplained(null)}
+              onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setExplained(null) } }}
+              onClick={() => { select(item.id); setExplained(item.id) }}>
+              {item.label}
+              <span id={`reflection-${item.id}`} role="tooltip" className="world-explanation" hidden={explained !== item.id}
+                onPointerEnter={() => clearTimeout(dismissTimer.current)} onPointerLeave={() => setExplained(null)}>
+                {item.description}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {status === 'ready' && (
+        <div className="world-controls">
+          <span aria-hidden="true">
+            <MoveHorizontal size={16} />
+            {french ? 'Faites glisser pour tourner' : 'Drag to rotate'}
+          </span>
+          <button
+            className="world-motion-toggle"
+            type="button"
+            aria-label={motionLabel}
+            title={motionLabel}
+            aria-pressed={paused}
+            onClick={() => { engine.current?.setPaused(!paused); setPaused(!paused) }}
+          >
+            {paused ? <Play size={14} /> : <Pause size={14} />}
           </button>
-        ))}
-      </div>
-      </div>
+        </div>
+      )}
       <p id="world-instructions" className="sr-only">
         {status === 'unavailable'
           ? (french ? 'Une image fixe du cosmos s’affiche lorsque la 3D est indisponible.' : 'A still render of the cosmos is shown because 3D is unavailable.')

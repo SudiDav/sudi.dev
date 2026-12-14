@@ -26,6 +26,12 @@ function renderPage(locale: 'en' | 'fr' = 'en'): Promise<string> {
 import PrivacyPage from './page'
 
 describe('Privacy room', () => {
+  it.each(['en', 'fr'] as const)('names the active map provider in %s', async locale => {
+    const html = await renderPage(locale)
+    expect(html).toContain('OpenStreetMap')
+    expect(html).not.toContain('CARTO')
+  })
+
   it('keeps the privacy copy, configured contact, and shared footer in its reading surface', async () => {
     const html = await renderPage()
 

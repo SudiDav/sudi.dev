@@ -33,7 +33,7 @@ export async function SiteFooter({ locale = 'en' }: { locale?: SiteLocale } = {}
         <p className="font-mono text-xs text-text-tertiary">
           © 2026 sudi.dev — {french ? 'Du café et de la curiosité' : 'Built with caffeine & curiosity'}
         </p>
-        <div className="flex items-center gap-6">
+        <div className="flex max-w-full flex-wrap items-center justify-center gap-x-6 gap-y-4">
           {[...links, { href: socialUrl('github', settings.social.github), label: french ? 'Code source' : 'Source' }].map(
             (link) => {
               const Component = isExternal(link.href) ? OutboundLink : Link

@@ -118,9 +118,10 @@ export default async function PrivacyPage({ locale = 'en' }: { locale?: SiteLoca
               {fr ? 'héberge le site, traite les informations habituelles des requêtes serveur — notamment les adresses IP, les pages demandées et les horodatages — et fournit les statistiques décrites ci-dessus.' : 'hosts the site, processes ordinary server request information such as IP addresses, requested pages, and timestamps, and runs the analytics described above.'}
             </P>
             <P>
-              <strong className="text-text-primary">{fr ? 'OpenStreetMap et CARTO' : 'OpenStreetMap and CARTO'}</strong> {fr ? 'fournissent les tuiles cartographiques de la carte de localisation sur la page À propos. Ouvrir cette carte demande des images aux serveurs de CARTO ; seules les informations habituelles d’une requête d’image leur sont transmises. La carte ne se charge que si vous le demandez.' : <>serve the map tiles behind the location on the About page. Opening that map requests images from
-              CARTO&apos;s servers; nothing about you is sent beyond what any image request
-              carries, and the map is not loaded at all unless you ask for it.</>}
+              <strong className="text-text-primary">OpenStreetMap</strong>{' '}
+              {fr
+                ? 'fournit les images de la carte sur la page À propos. Lorsque vous affichez l’aperçu ou ouvrez la carte, votre navigateur demande ces images à OpenStreetMap, qui reçoit votre adresse IP. Le site ne demande pas votre position.'
+                : 'provides the map on the About page. When you preview or open the map, your browser requests images from OpenStreetMap, which receives your IP address. This site does not request your location.'}
             </P>
             <P>{fr ? 'Aucune donnée n’est vendue ni partagée en dehors de ces services.' : 'Nothing is sold, and nothing is shared beyond those.'}</P>
           </Section>
