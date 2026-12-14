@@ -4,8 +4,8 @@ import { localizedMetadata } from '@/lib/locale'
 export const metadata = localizedMetadata(
   'fr',
   '/work',
-  'Projets | Sudi M. David',
-  'Une sélection de projets que j’ai créés, auxquels j’ai contribué ou sur lesquels je travaille actuellement.',
+  'Projets',
+  'Je développe des logiciels qui aident les banques à traiter les paiements, les écoles à suivre les présences et les agriculteurs à trouver des acheteurs.',
 )
 
 export default function FrenchWorkPage({

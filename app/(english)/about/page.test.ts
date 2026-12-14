@@ -30,6 +30,24 @@ function renderPage(locale: 'en' | 'fr' = 'en'): Promise<string> {
 }
 
 describe('about page professional profile', () => {
+  it.each([
+    ['en', '/work', 'Software engineer', 'Where I’ve worked'],
+    ['fr', '/fr/work', 'Ingénieur logiciel', 'Mon parcours professionnel'],
+  ] as const)('introduces the engineer and links to work and contact in %s', async (locale, work, role, history) => {
+    const html = await renderPage(locale)
+    const intro = html.slice(html.indexOf('<main'), html.indexOf('</section>'))
+
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1)
+    expect(/<h1[^>]*>Sudi M[.] David<[/]h1>/.test(intro)).toBe(true)
+    expect(intro.includes(role)).toBe(true)
+    expect(intro.includes(`href="${work}"`)).toBe(true)
+    expect(intro.includes('href="#contact"')).toBe(true)
+    expect(html.includes('id="contact"')).toBe(true)
+    expect(html.includes('href="mailto:')).toBe(true)
+    expect(html.includes(`>${history}</h2>`)).toBe(true)
+    expect(html.match(/class="career-stepper-step"/g)).toHaveLength(5)
+  })
+
   it('renders the current Almafrica consultancy and corrected employment locations', async () => {
     const html = await renderPage()
 

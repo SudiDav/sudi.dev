@@ -8,17 +8,12 @@ const mocks = vi.hoisted(() => ({
   cardProjectSlugs: [] as string[],
   cardLocales: [] as string[],
   filterProps: null as null | { label: string; labels?: Record<string, string> },
-  introProps: null as null | { title: string; subtitle?: string },
 }))
 
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/content', () => ({ getProjects: mocks.getProjects }))
 vi.mock('@/components/site-header', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/site-footer', () => ({ SiteFooter: () => null }))
-vi.mock('@/components/page-intro', () => ({ PageIntro: (props: { title: string; subtitle?: string }) => {
-  mocks.introProps = props
-  return createElement('header', null, props.title, props.subtitle)
-} }))
 vi.mock('@/components/filter-bar', () => ({ FilterBar: (props: { label: string; labels?: Record<string, string> }) => {
   mocks.filterProps = props
   return createElement('div', { 'data-filter-label': props.label })
@@ -41,7 +36,7 @@ const projects = [
   { slug: 'third', title: 'Third folio', year: '2024', category: 'Fintech', cover: '/third.webp', description: 'Third', shortDescription: 'Third summary', tech: [], links: {} },
 ]
 
-function renderPage(locale: 'en' | 'fr' = 'en'): Promise<string> {
+function renderPage(locale: 'en' | 'fr' = 'en', category?: string): Promise<string> {
   return new Promise(async (resolve, reject) => {
     let html = ''
     const destination = new Writable({
@@ -53,7 +48,7 @@ function renderPage(locale: 'en' | 'fr' = 'en'): Promise<string> {
     destination.on('finish', () => resolve(html))
     destination.on('error', reject)
 
-    const page = await WorkPage({ searchParams: Promise.resolve({}), locale })
+    const page = await WorkPage({ searchParams: Promise.resolve({ category }), locale })
     const { pipe } = renderToPipeableStream(page, {
       onAllReady() { pipe(destination) },
       onError: reject,
@@ -67,7 +62,6 @@ describe('Work project gallery', () => {
     mocks.cardProjectSlugs.length = 0
     mocks.cardLocales.length = 0
     mocks.filterProps = null
-    mocks.introProps = null
   })
 
   it('renders each filtered project as an individual card in a responsive gallery without rails', async () => {
@@ -85,11 +79,34 @@ describe('Work project gallery', () => {
     expect(mocks.cardProjectSlugs).toEqual(['first', 'second', 'third'])
   })
 
+  it('announces the number of matching projects and preserves the French category id', async () => {
+    const html = await renderPage('fr', 'Fintech')
+
+    expect(mocks.cardProjectSlugs).toEqual(['third'])
+    expect(html).toMatch(/role="status"[^>]*>1 projet</)
+  })
+
+  it('shows the empty state and count for a category with no projects', async () => {
+    const html = await renderPage('en', 'Side Projects')
+
+    expect(html).toContain('0 projects')
+    expect(html).toContain('No projects in this category yet.')
+    expect(mocks.cardProjectSlugs).toEqual([])
+  })
+
+  it('keeps every project available for an unknown category', async () => {
+    const html = await renderPage('en', 'Unknown')
+
+    expect(html).toMatch(/<h1[^>]*>Selected work<\/h1>/)
+    expect(html).toContain('3 projects')
+    expect(mocks.cardProjectSlugs).toEqual(['first', 'second', 'third'])
+  })
+
   it('localizes the Work view and keeps project categories filterable by their stable ids', async () => {
     const html = await renderPage('fr')
 
-    expect(mocks.introProps?.title).toBe('Projets')
-    expect(mocks.introProps?.subtitle).toContain('projets que j’ai créés')
+    expect(html).toMatch(/<h1[^>]*>Sélection de projets<\/h1>/)
+    expect(html).toContain('3 projets')
     expect(html).toContain('Filtrer les projets par catégorie')
     expect(mocks.getProjects).toHaveBeenCalledWith('fr')
     expect(mocks.filterProps?.labels).toEqual({ All: 'Tous', Fintech: 'Fintech', Platforms: 'Plateformes', 'Side Projects': 'Projets personnels' })

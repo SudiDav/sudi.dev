@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Check, Clock3, Send, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, Clock3, Send, X } from 'lucide-react'
 import { callStart, formatCallTime, type CallRequest } from '@/lib/call-request'
 import type { SiteLocale } from '@/lib/locale'
 import { CallCalendar } from './call-calendar'
@@ -27,8 +27,8 @@ export function CallRequestButton({ locale, className, contact }: Props) {
           dialog.current?.showModal()
         }}
       >
+        <CalendarDays size={17} aria-hidden="true" />
         {french ? 'Demander un appel gratuit de 30 minutes' : 'Request a free 30-minute call'}
-        <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
       </button>
       <noscript>{french ? 'Écrivez-moi à' : 'Contact me at'} {contact}</noscript>
       <dialog

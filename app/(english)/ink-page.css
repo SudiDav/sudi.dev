@@ -28,11 +28,9 @@
   background-color: var(--ink-raised-hover);
   color: #fff;
 }
-.ink-page .site-header nav button svg.text-accent { color: var(--ink-accent); }
-.ink-page .site-header nav button svg.text-text-tertiary { color: var(--ink-muted); }
-.ink-page .site-header nav [role='group'] [aria-current='true'] {
-  --tw-ring-color: var(--ink-accent);
-  --tw-ring-offset-color: var(--ink-raised);
+.ink-page .site-header nav button:focus-visible,
+.ink-page .site-header nav [role='group'] a:focus-visible {
+  outline-color: var(--ink-accent);
 }
 .ink-page .site-header .logo-mark-sculpture {
   filter: brightness(1.2) saturate(1.16) drop-shadow(0 2px 5px rgb(0 0 0 / 28%));

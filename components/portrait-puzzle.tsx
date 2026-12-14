@@ -62,7 +62,7 @@ function slide(game: Game | null, space: number | null) {
 
 export function PortraitPuzzle({ src, name, children, locale = 'en' }: { src: string; name: string; children: ReactNode; locale?: SiteLocale }) {
   const french = locale === 'fr'
-  const [game, setGame] = useState<Game | null>(() => ({ pieces: [...INITIAL_BOARD], moves: 0 }))
+  const [game, setGame] = useState<Game | null>(null)
   const board = useRef<HTMLDivElement>(null)
   const instructions = useId()
   const solved = game ? isSolved(game.pieces) : false

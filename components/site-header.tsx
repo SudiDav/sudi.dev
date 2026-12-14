@@ -19,29 +19,7 @@ const LANGUAGES = [
   { locale: 'fr', name: 'Français' },
 ] as const
 
-function LanguageFlag({ locale }: { locale: SiteLocale }) {
-  return (
-    <svg aria-hidden="true" width="21" height="14" viewBox="0 0 60 30" preserveAspectRatio="none" className="rounded-[2px]">
-      {locale === 'en' ? (
-        <>
-          <path fill="#012169" d="M0 0h60v30H0z" />
-          <path stroke="#fff" strokeWidth="6" d="M0 0l60 30m0-30L0 30" />
-          <path fill="#c8102e" d="M0 0v2.24L25.53 15H30zM60 0h-4.47L30 12.76V15zM60 30v-2.24L34.47 15H30zM0 30h4.47L30 17.24V15z" />
-          <path stroke="#fff" strokeWidth="10" d="M30 0v30M0 15h60" />
-          <path stroke="#c8102e" strokeWidth="6" d="M30 0v30M0 15h60" />
-        </>
-      ) : (
-        <>
-          <path fill="#002654" d="M0 0h20v30H0z" />
-          <path fill="#fff" d="M20 0h20v30H20z" />
-          <path fill="#ce1126" d="M40 0h20v30H40z" />
-        </>
-      )}
-    </svg>
-  )
-}
-
-const languageSegment = 'grid place-items-center rounded-[3px]'
+const languageSegment = 'grid h-7 w-9 place-items-center rounded-full'
 
 /**
  * Design: "Header" — ROW, padding [16,48], space-between, 1px bottom border.
@@ -113,12 +91,11 @@ export function SiteHeader({ locale = 'en', languagePath }: {
           >
             <Search size={18} />
           </Link>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <ThemeToggle locale={locale} />
+          <div className="flex shrink-0 items-center gap-2">
             <div
               role="group"
               aria-label={french ? 'Langue' : 'Language'}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-bg-card px-2 py-1.5"
+              className="flex items-center rounded-full border border-border bg-bg-card p-0.75 text-[13px] font-medium leading-none"
             >
               {LANGUAGES.map(({ locale: option, name }) => option === locale ? (
                 <span
@@ -126,9 +103,9 @@ export function SiteHeader({ locale = 'en', languagePath }: {
                   lang={option}
                   title={name}
                   aria-current="true"
-                  className={`${languageSegment} ring-1 ring-accent ring-offset-1 ring-offset-bg-card`}
+                  className={`${languageSegment} bg-[var(--ink-accent)] font-semibold text-[var(--ink-deep)]`}
                 >
-                  <LanguageFlag locale={option} />
+                  <span aria-hidden="true">{option.toUpperCase()}</span>
                   <span className="sr-only">{name}</span>
                 </span>
               ) : (
@@ -139,12 +116,13 @@ export function SiteHeader({ locale = 'en', languagePath }: {
                   lang={option}
                   aria-label={name}
                   title={name}
-                  className={`${languageSegment} opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+                  className={`${languageSegment} relative text-text-secondary before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-bg-elevated hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:transition-colors`}
                 >
-                  <LanguageFlag locale={option} />
+                  {option.toUpperCase()}
                 </a>
               ))}
             </div>
+            <ThemeToggle locale={locale} />
           </div>
           <button
             ref={menuButton}

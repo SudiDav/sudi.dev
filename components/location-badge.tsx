@@ -49,6 +49,8 @@ export function LocationBadge({ location, mapTitle, locale = 'en' }: { location:
           className="absolute bottom-full left-1/2 z-30 mb-3 -translate-x-1/2"
           onMouseEnter={show}
           onMouseLeave={hide}
+          onFocus={show}
+          onBlur={hide}
         >
           <MapPreview location={location} locale={locale} onExpand={() => setOpen(true)} />
         </span>

@@ -62,4 +62,48 @@ describe('ProjectFolio', () => {
     expect(html).toContain('project-folio project-folio--cover')
     expect(html).toContain('src="/images/projects/new-cover.webp"')
   })
+
+  it('shows localized category and year beside the title, outside project details', () => {
+    const html = renderToStaticMarkup(createElement(WorkProjectCard, {
+      locale: 'fr',
+      project: {
+        slug: 'brand-new-project',
+        title: 'Brand new project',
+        year: '2026',
+        shortDescription: 'A short introduction.',
+        description: 'A longer project description.',
+        category: 'Platforms',
+        cover: '',
+        tech: [],
+        links: {},
+        body: '',
+      },
+    }))
+
+    expect(html).toContain('class="work-project-meta"')
+    expect(html).toContain('Plateformes')
+    expect(html).toContain('2026')
+    expect(html.indexOf('work-project-meta')).toBeLessThan(html.indexOf('<h2'))
+    expect(html).toContain('<summary')
+    expect(html).not.toMatch(/<summary[^>]*>[\s\S]*?(?:Plateformes|2026)/)
+  })
+
+  it('omits the disclosure when there is no additional description or technology', () => {
+    const html = renderToStaticMarkup(createElement(WorkProjectCard, {
+      project: {
+        slug: 'brand-new-project',
+        title: 'Brand new project',
+        year: '2026',
+        description: 'A project added after launch.',
+        category: 'Platforms',
+        cover: '',
+        tech: [],
+        links: {},
+        body: '',
+      },
+    }))
+
+    expect(html).not.toContain('<details')
+    expect(html).not.toContain('Project details')
+  })
 })
