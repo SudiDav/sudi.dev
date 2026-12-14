@@ -106,7 +106,8 @@ describe.skipIf(!base)('public French version', () => {
   it('offers the contact email and the live scene in both languages', async () => {
     for (const path of ['/', '/fr']) {
       const html = await read(path)
-      expect(html).toContain('mailto:hello@sudi.dev')
+      expect(html).toContain('hello@sudi.dev')
+      expect(html).not.toMatch(/<a [^>]*id="contact"[^>]*href="mailto:|<a [^>]*href="mailto:[^>]*id="contact"/)
       expect(html).toContain('id="contact"')
       expect(html).toContain('world-canvas')
       expect(html).toContain('world-fallback')

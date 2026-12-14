@@ -100,9 +100,11 @@ export function getBookingUrl(settings: SiteSettings, locale: SiteLocale): strin
   if (typeof value !== 'string' || !value.trim()) return
   try {
     const url = new URL(value)
-    if (url.protocol === 'https:' && url.hostname === 'cal.com' && !url.username && !url.password &&
-        /^\/[\w-]+\/[\w-]+\/?$/.test(url.pathname) && !url.port) {
-      return url.href
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return
+    if (!/^\/[\w-]+\/[\w-]+\/?$/.test(url.pathname)) return
+    if (url.hostname === 'cal.com') return url.href
+    if (url.hostname === 'tymeslot.app' && /^https:\/\/tymeslot\.app\//i.test(value.trim())) {
+      return `${url.origin}${url.pathname.replace(/\/$/, '')}?locale=${locale}`
     }
   } catch {
     return undefined

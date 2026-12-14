@@ -46,3 +46,32 @@ describe('public Cal.com event links', () => {
     expect(getBookingUrl(mergeSiteSettings({ bookingUrls: { fr: url } }), 'fr')).toBeUndefined()
   })
 })
+
+describe('public Tymeslot meeting links', () => {
+  it('selects the meeting for the current language and otherwise uses email', () => {
+    const settings = mergeSiteSettings({ bookingUrls: { en: 'https://tymeslot.app/example/project-call' } })
+
+    expect(getBookingUrl(settings, 'en')).toBe('https://tymeslot.app/example/project-call?locale=en')
+    expect(getBookingUrl(settings, 'fr')).toBeUndefined()
+  })
+
+  it('normalizes the locale and removes other query parameters and hashes', () => {
+    const settings = mergeSiteSettings({
+      bookingUrls: { fr: 'https://tymeslot.app/example/project-call?locale=en&utm_source=homepage#booking' },
+    })
+
+    expect(getBookingUrl(settings, 'fr')).toBe('https://tymeslot.app/example/project-call?locale=fr')
+  })
+
+  it.each([
+    'http://tymeslot.app/example/project-call',
+    'https://tymeslot.app.example.com/example/project-call',
+    'https://user@tymeslot.app/example/project-call',
+    'https://tymeslot.app:443/example/project-call',
+    'https://tymeslot.app/example',
+    'https://tymeslot.app/example/project-call/extra',
+    'invalid',
+  ])('uses email for an invalid meeting URL %s', (url) => {
+    expect(getBookingUrl(mergeSiteSettings({ bookingUrls: { fr: url } }), 'fr')).toBeUndefined()
+  })
+})

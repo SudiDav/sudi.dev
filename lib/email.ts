@@ -17,7 +17,15 @@ export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY)
 }
 
-type SendResult = { sent: boolean; reason?: string }
+function ownerAddress() {
+  return process.env.CONTACT_EMAIL ?? process.env.ADMIN_EMAIL
+}
+
+export function callRequestsConfigured() {
+  return emailConfigured() && Boolean(ownerAddress())
+}
+
+export type SendResult = { sent: boolean; reason?: string }
 
 /** Emails the owner a link to review a weekly post draft in the admin. */
 export function notifyWeeklyDraft(post: Post): Promise<SendResult> {
@@ -29,6 +37,24 @@ export function notifyWeeklyDraft(post: Post): Promise<SendResult> {
       `Review and edit this draft: ${SITE_URL}/admin/posts/${post.slug}/edit`,
     ].join('\n'),
   )
+}
+
+/** Sends the owner a visitor's request for a free 30-minute call. */
+export function notifyCallRequest(
+  replyTo: string,
+  text: string,
+  locale: 'en' | 'fr',
+): Promise<SendResult> {
+  const recipient = ownerAddress() ?? ''
+  const normalizedReplyTo = replyTo.trim()
+  const subject = locale === 'fr'
+    ? 'Demande d’appel gratuit de 30 minutes'
+    : 'A free 30-minute call request'
+  const idempotencyKey = `call-request-${createHash('sha256')
+    .update(JSON.stringify(['call-request', FROM, recipient, normalizedReplyTo, subject, text]))
+    .digest('hex')}`
+
+  return send(subject, text, idempotencyKey, normalizedReplyTo, true)
 }
 
 export type SubscriptionOutcome =
@@ -62,19 +88,29 @@ export function subscriptionOutcome(stored: SendResult, notified: SendResult): S
   return { ok: true }
 }
 
-async function send(subject: string, text: string, idempotencyKey?: string): Promise<SendResult> {
+async function send(
+  subject: string,
+  text: string,
+  idempotencyKey?: string,
+  replyTo?: string,
+  requireProviderAcceptance = false,
+): Promise<SendResult> {
   const key = process.env.RESEND_API_KEY
-  const to = process.env.CONTACT_EMAIL ?? process.env.ADMIN_EMAIL
+  const to = ownerAddress()
   if (!key) return { sent: false, reason: 'RESEND_API_KEY not set' }
   if (!to) return { sent: false, reason: 'CONTACT_EMAIL not set' }
 
   try {
-    const payload = { from: FROM, to, subject, text }
+    const payload = { from: FROM, to, ...(replyTo ? { replyTo } : {}), subject, text }
     const result = idempotencyKey
       ? await new Resend(key).emails.send(payload, { idempotencyKey })
       : await new Resend(key).emails.send(payload)
-    const { error } = result
-    return error ? { sent: false, reason: error.message } : { sent: true }
+    const { data, error } = result
+    if (error) return { sent: false, reason: error.message }
+    if (requireProviderAcceptance && !data?.id) {
+      return { sent: false, reason: 'provider did not accept call request' }
+    }
+    return { sent: true }
   } catch (error) {
     return { sent: false, reason: error instanceof Error ? error.message : 'send failed' }
   }
@@ -83,7 +119,7 @@ async function send(subject: string, text: string, idempotencyKey?: string): Pro
 /** Tells you someone signed up. */
 export function notifyNewSubscriber(address: string) {
   const normalizedAddress = address.trim().toLowerCase()
-  const to = process.env.CONTACT_EMAIL ?? process.env.ADMIN_EMAIL ?? ''
+  const to = ownerAddress() ?? ''
   const idempotencyKey = `newsletter-notice-${createHash('sha256')
     .update(JSON.stringify(['newsletter-owner-notice', normalizedAddress, to, FROM]))
     .digest('hex')}`

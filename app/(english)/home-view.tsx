@@ -8,6 +8,7 @@ import {
   InstagramIcon,
 } from '@/components/brand-icons'
 import { OutboundLink } from '@/components/outbound-link'
+import { CallRequestButton } from '@/components/call-request-button'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { FeaturedProjects } from '@/components/featured-projects/featured-projects'
@@ -53,7 +54,7 @@ export async function HomeView({ locale }: { locale: SiteLocale }) {
   const bookingUrl = getBookingUrl(settings, locale)
   const subject = french ? 'Appel de 30 minutes pour mon projet' : 'Free 30-minute project call'
   const mail = `mailto:${settings.email}?subject=${encodeURIComponent(subject)}`
-  const ContactAction = bookingUrl ? OutboundLink : 'a'
+  const contactClass = 'home-world-contact inline-flex cursor-pointer scroll-mt-8 items-center gap-2 rounded-full px-5 py-3 text-left text-balance text-sm font-semibold text-white transition-opacity hover:opacity-95'
 
   return (
     <div className="home-portfolio-page ink-page flex min-h-screen flex-col bg-bg-primary">
@@ -68,57 +69,32 @@ export async function HomeView({ locale }: { locale: SiteLocale }) {
               {french ? 'J’aide les équipes à créer de nouveaux logiciels et à améliorer les systèmes qu’elles utilisent déjà.' : 'I help teams build new software and improve the systems they already use.'}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="#contact"
-                className="home-world-contact inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                {french ? 'Parlons de votre projet' : 'Discuss a project'}
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {bookingUrl ? (
+                <OutboundLink id="contact" href={bookingUrl} className={contactClass}>
+                  {french ? 'Réserver un appel gratuit de 30 minutes' : 'Book a free 30-minute call'}
+                  <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+                </OutboundLink>
+              ) : (
+                <CallRequestButton locale={locale} className={contactClass} contact={settings.email} />
+              )}
               <Link
                 href={localePath(locale, '/work')}
                 className="home-world-work-link inline-flex items-center px-2 py-3 text-sm transition-colors"
               >
                 {french ? 'Voir mes projets' : 'View My Work'}
               </Link>
+              {bookingUrl && (
+                <a href={mail} className="home-world-work-link text-sm underline underline-offset-4">
+                  {settings.email}
+                </a>
+              )}
             </div>
           </div>
           <PortfolioWorld locale={locale} />
         </section>
 
         <FeaturedProjects projects={featuredProjects} locale={locale} />
-
-        <section
-          id="contact"
-          aria-labelledby="contact-title"
-          className="scroll-mt-8 border-y border-border bg-bg-secondary px-4 py-10 md:px-6 lg:px-12"
-        >
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 id="contact-title" className="font-display text-2xl font-bold text-text-primary">
-                {french ? 'Vous avez un projet en tête ?' : 'Have a project in mind?'}
-              </h2>
-              <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-text-secondary">
-                {french
-                  ? 'Parlez-moi de ce que vous souhaitez créer ou améliorer. Nous pourrons discuter de votre idée et de la façon de la concrétiser.'
-                  : 'Tell me what you’d like to build or improve. We can talk through your idea and what it would take to get started.'}
-              </p>
-            </div>
-            <div className="flex flex-col items-start gap-2 sm:shrink-0">
-              <ContactAction
-                href={bookingUrl ?? mail}
-                className="home-world-contact inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-              >
-                {bookingUrl
-                  ? (french ? 'Réserver un appel gratuit de 30 minutes' : 'Book a free 30-minute call')
-                  : (french ? 'Demander un appel gratuit de 30 minutes' : 'Request a free 30-minute call')}
-                <ArrowRight size={16} aria-hidden="true" />
-              </ContactAction>
-              <a href={mail} className="text-sm text-text-secondary underline-offset-4 hover:underline">{settings.email}</a>
-            </div>
-          </div>
-        </section>
 
         {/* Content Area — ROW, padding [0,48], gap 48 */}
         <div id="portfolio" className="flex scroll-mt-8 flex-col gap-12 px-4 md:px-6 lg:flex-row lg:px-12">
