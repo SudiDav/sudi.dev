@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { Sun, Moon } from 'lucide-react'
 import { applyPreference, LIGHT_CLASS } from '@/lib/theme'
+import type { SiteLocale } from '@/lib/locale'
 
 /**
  * The theme lives on `<html>`, applied by the inline bootstrap script in the
@@ -24,17 +25,15 @@ const subscribe = (onStoreChange: () => void) => {
 const getSnapshot = () => document.documentElement.classList.contains(LIGHT_CLASS)
 const getServerSnapshot = () => false
 
-/**
- * Design: "Theme Toggle" — padding [6,8], gap 6, fill $bg-card, 1px $border,
- * cornerRadius 9999. A segmented pill holding BOTH icons at 14px: in dark the
- * moon is $accent and the sun is $text-tertiary; light inverts that.
- *
- * The design draws two states, so this stays a two-state control and sets an
- * explicit preference. The third option — following the OS — lives in the
- * admin's Appearance settings, where there is room to name it.
- */
-export function ThemeToggle() {
+const actions = {
+  en: { dark: 'Switch to dark mode', light: 'Switch to light mode' },
+  fr: { dark: 'Activer le mode sombre', light: 'Activer le mode clair' },
+}
+
+export function ThemeToggle({ locale = 'en' }: { locale?: SiteLocale } = {}) {
   const isLight = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  const Icon = isLight ? Moon : Sun
+  const label = actions[locale][isLight ? 'dark' : 'light']
 
   const toggle = useCallback(() => {
     applyPreference(document.documentElement.classList.contains(LIGHT_CLASS) ? 'dark' : 'light')
@@ -44,12 +43,11 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label="Toggle colour theme"
-      aria-pressed={isLight}
-      className="flex items-center gap-1.5 rounded-full border border-border bg-bg-card px-2 py-1.5 transition-colors hover:border-border-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      aria-label={label}
+      title={label}
+      className="grid size-9 place-items-center rounded-full border border-border bg-bg-card text-text-secondary hover:border-border-hover hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:transition-colors"
     >
-      <Sun size={14} className={isLight ? 'text-accent' : 'text-text-tertiary'} />
-      <Moon size={14} className={isLight ? 'text-text-tertiary' : 'text-accent'} />
+      <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
     </button>
   )
 }

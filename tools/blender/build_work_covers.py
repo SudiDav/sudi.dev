@@ -26,7 +26,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ART = ROOT / 'tools/blender/work-cover-art'
 COMPANY_LOGOS = ROOT / 'public/images/companies'
 OUT = ROOT / 'public/images/work'
-WIDTH, HEIGHT = 1200, 600
+WIDTH, HEIGHT = 1200, 700
 PLATE_W = 9.35
 PRINT_W = 9.06
 PRINT_RATIO = 1100 / 640
@@ -209,7 +209,6 @@ def studio(scene, scene_name, image, logo_image=None):
     graphite = material(f'{scene_name} • graphite body', '171C27', .72, .3)
     satin = material(f'{scene_name} • dark satin top', '252D3C', .48, .39)
     bright_edge = material(f'{scene_name} • edge glint', '536075', .82, .24)
-    catcher_mat = material(f'{scene_name} • shadow catcher', '11151D', .0, .8)
 
     # Layered slabs reveal a readable bevel and a narrow metal edge under the print.
     beveled_box('Graphite plate | lower edge', (0, 0, -.02), (9.56, 5.63, .48), graphite, .19)
@@ -229,20 +228,15 @@ def studio(scene, scene_name, image, logo_image=None):
     if logo_image:
         add_logo_print(scene_name, logo_image)
 
-    # Only the folio and its soft contact shadow survive the transparent render.
-    bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -.278))
-    catcher = bpy.context.object
-    catcher.name = 'Transparent contact shadow catcher'
-    catcher.data.materials.append(catcher_mat)
-    catcher.is_shadow_catcher = True
-
+    # Keep the entire bevel in frame. The gallery casts the shadow on its own backdrop.
     camera_data = bpy.data.cameras.new('Gallery cover camera')
     camera = bpy.data.objects.new('Gallery cover camera', camera_data)
     scene.collection.objects.link(camera)
     camera.location = (1.2, -9.2, 12.1)
     camera.rotation_euler = (Vector((0, 0, .16)) - camera.location).to_track_quat('-Z', 'Y').to_euler()
     camera_data.type = 'PERSP'
-    camera_data.lens = 47
+    camera_data.lens = 43
+    camera_data.shift_y = -.03
     scene.camera = camera
 
     for name, location, power, size, color in (
