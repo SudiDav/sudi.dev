@@ -68,8 +68,8 @@ export default async function PrivacyPage({ locale = 'en' }: { locale?: SiteLoca
             </P>
             <P>
               <strong className="text-text-primary">{fr ? 'Si vous demandez un appel' : 'If you request a call'}</strong> — {fr
-                ? 'Resend me transmet votre adresse e-mail, le créneau proposé, votre fuseau horaire et votre éventuel message. Je les utilise pour organiser l’appel. Cette demande ne vous inscrit pas à la newsletter.'
-                : 'Resend emails me your address, proposed time, time zone and any note you add. I use these details to arrange the call. This request does not subscribe you to the newsletter.'}
+                ? 'Resend me transmet votre adresse e-mail, le créneau proposé, votre fuseau horaire et votre éventuel message. Je reçois une invitation de calendrier et ma réponse est envoyée à votre adresse e-mail. Cette demande ne vous inscrit pas à la newsletter.'
+                : 'Resend emails me your address, proposed time, time zone and any note you add. I receive a calendar invitation and my response goes to your email address. This request does not subscribe you to the newsletter.'}
             </P>
             <P>
               <strong className="text-text-primary">{fr ? 'Si vous commentez' : 'If you comment'}</strong> — {fr ? 'rien ne m’est transmis directement. Les commentaires utilisent GitHub Discussions : vous vous connectez avec votre compte GitHub et votre commentaire est publié dans le dépôt de ce site sous votre nom d’utilisateur GitHub. Je ne vois jamais votre adresse e-mail et je n’ai rien à stocker.' : <>nothing reaches me directly. Comments run on GitHub Discussions, so you sign in with your GitHub account and your comment lives in this site&apos;s repository, publicly, under your GitHub username. I never see your email address, and there is nothing for me to store.</>}

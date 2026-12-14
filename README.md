@@ -97,8 +97,11 @@ The homepage lets visitors propose a 30-minute call in their local time.
 The form posts their reply address, proposed time, time zone and optional note
 to `/api/call-requests`. Resend delivers the request to `CONTACT_EMAIL` (falling
 back to `ADMIN_EMAIL`) using `RESEND_API_KEY` and the verified `EMAIL_FROM`.
-The visitor sees a receipt after Resend accepts the message. The owner confirms
-the time separately. When the calendar opens, a read-only request checks
+The same email includes an `invite.ics` meeting request. The owner is the
+attendee and can accept or decline in a compatible calendar. The visitor is
+the organizer and receives the calendar response. The site sends no separate
+email to the visitor and does not automatically confirm the call. The visitor
+sees a receipt after Resend accepts the message. Opening the form checks
 whether delivery is configured. A preview without mail credentials shows the
 public contact address before collecting personal details. Use a local
 provider stub to test sending without delivering real messages.

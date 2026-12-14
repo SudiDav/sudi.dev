@@ -1,3 +1,4 @@
+import { callRequestBody } from '@/lib/call-request'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
@@ -10,6 +11,7 @@ vi.mock('@/lib/email', async importOriginal => ({
 const url = 'https://sudi.dev/api/call-requests'
 const sample = {
   email: 'reader+calls@example.org',
+  issuedAt: '2027-01-12T00:59:45.123Z',
   startsAt: '2027-01-13T23:30:00.000Z',
   timeZone: 'America/New_York',
   locale: 'en',
@@ -59,9 +61,8 @@ describe('call requests', () => {
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ ok: true })
     expect(notify).toHaveBeenCalledTimes(1)
-    const [replyTo, body, language] = notify.mock.calls[0]
-    expect(replyTo).toBe(sample.email)
-    expect(language).toBe(locale)
+    expect(notify).toHaveBeenCalledWith({ ...sample, locale })
+    const body = callRequestBody(notify.mock.calls[0][0])
     expect(body).toContain(sample.email)
     expect(body).toContain(sample.note)
     expect(body).toContain(sample.timeZone)
@@ -77,6 +78,8 @@ describe('call requests', () => {
     { email: 'broken' }, { email: 'a@example.org,b@example.org' },
     { email: 'a@example.org\r\nBcc: other@example.org' }, { email: null },
     { email: 'a'.repeat(255) + '@example.org' }, { locale: 'de' },
+    { issuedAt: 'not a timestamp' }, { issuedAt: '2027-01-14T00:00:00.000Z' },
+    { issuedAt: null }, { issuedAt: '2026-02-31T10:00:00.000Z' },
     { startsAt: '2027-01-12T01:00:00.000Z' }, { startsAt: '2027-02-31T01:00:00.000Z' },
     { startsAt: '2027-01-13T23:30' }, { timeZone: 'Mars/Noon' },
     { note: 'x'.repeat(501) }, { note: [] },

@@ -2,10 +2,17 @@ import type { SiteLocale } from './locale'
 
 export type CallRequest = {
   email: string
+  issuedAt?: string
   startsAt: string
   timeZone: string
   locale: SiteLocale
   note: string
+}
+
+const mailbox = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i
+
+export function isCallMailbox(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= 254 && mailbox.test(value)
 }
 
 export function localDateKey(date: Date) {

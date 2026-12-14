@@ -1,5 +1,7 @@
 import { Resend } from 'resend'
 import { createHash } from 'node:crypto'
+import { callInvitation } from './call-invitation'
+import { callRequestBody, isCallMailbox, type CallRequest } from './call-request'
 import type { Post } from './content.types'
 import { SITE_URL } from './site'
 
@@ -21,8 +23,15 @@ function ownerAddress() {
   return process.env.CONTACT_EMAIL ?? process.env.ADMIN_EMAIL
 }
 
+// Calendar addresses use bare mailboxes even when Resend gets a display name.
+function calendarAddress(value: string | undefined) {
+  if (!value || /[\r\n]/.test(value)) return
+  const address = (value.match(/^[^<>]*<([^<>]+)>\s*$/)?.[1] ?? value).trim()
+  return isCallMailbox(address) ? address : undefined
+}
+
 export function callRequestsConfigured() {
-  return emailConfigured() && Boolean(ownerAddress())
+  return emailConfigured() && Boolean(calendarAddress(ownerAddress()) && calendarAddress(FROM))
 }
 
 export type SendResult = { sent: boolean; reason?: string }
@@ -39,22 +48,38 @@ export function notifyWeeklyDraft(post: Post): Promise<SendResult> {
   )
 }
 
-/** Sends the owner a visitor's request for a free 30-minute call. */
-export function notifyCallRequest(
-  replyTo: string,
-  text: string,
-  locale: 'en' | 'fr',
-): Promise<SendResult> {
-  const recipient = ownerAddress() ?? ''
-  const normalizedReplyTo = replyTo.trim()
-  const subject = locale === 'fr'
-    ? 'Demande d’appel gratuit de 30 minutes'
-    : 'A free 30-minute call request'
-  const idempotencyKey = `call-request-${createHash('sha256')
-    .update(JSON.stringify(['call-request', FROM, recipient, normalizedReplyTo, subject, text]))
-    .digest('hex')}`
+function callDigest(...parts: string[]) {
+  return createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+}
 
-  return send(subject, text, idempotencyKey, normalizedReplyTo, true)
+/** Send only to the owner. Their calendar replies to the person who proposed the call. */
+export async function notifyCallRequest(call: CallRequest): Promise<SendResult> {
+  const recipient = ownerAddress()
+  const attendee = calendarAddress(recipient)
+  const sentBy = calendarAddress(FROM)
+  const replyTo = call.email.trim()
+  if (!recipient || !attendee || !sentBy || !isCallMailbox(replyTo)) {
+    return { sent: false, reason: 'Invalid call mailbox' }
+  }
+
+  const french = call.locale === 'fr'
+  const subject = french ? 'Demande d’appel gratuit de 30 minutes' : 'A free 30-minute call request'
+  const text = callRequestBody({ ...call, email: replyTo })
+  // Cached forms have no issue time. Keep the server clock out of both
+  // identities so a retry on another worker cannot send a second invitation.
+  const uid = `${callDigest(attendee, replyTo, call.startsAt, call.issuedAt ?? '')}@sudi.dev`
+  const calendar = callInvitation({
+    uid,
+    issuedAt: call.issuedAt ?? new Date().toISOString(),
+    startsAt: call.startsAt,
+    organizer: replyTo,
+    attendee,
+    sentBy,
+    summary: french ? `Appel avec ${replyTo}` : `Call with ${replyTo}`,
+    description: text,
+  })
+  const key = `call-request-${callDigest(FROM, recipient, replyTo, subject, text, uid)}`
+  return send(subject, text, key, { replyTo, calendar })
 }
 
 export type SubscriptionOutcome =
@@ -92,8 +117,7 @@ async function send(
   subject: string,
   text: string,
   idempotencyKey?: string,
-  replyTo?: string,
-  requireProviderAcceptance = false,
+  invitation?: { replyTo: string; calendar: string },
 ): Promise<SendResult> {
   const key = process.env.RESEND_API_KEY
   const to = ownerAddress()
@@ -101,13 +125,21 @@ async function send(
   if (!to) return { sent: false, reason: 'CONTACT_EMAIL not set' }
 
   try {
-    const payload = { from: FROM, to, ...(replyTo ? { replyTo } : {}), subject, text }
+    const meeting = invitation && {
+      replyTo: invitation.replyTo,
+      attachments: [{
+        filename: 'invite.ics',
+        contentType: 'text/calendar; method=REQUEST; charset=UTF-8',
+        content: Buffer.from(invitation.calendar, 'utf8').toString('base64'),
+      }],
+    }
+    const payload = { from: FROM, to, subject, text, ...meeting }
     const result = idempotencyKey
       ? await new Resend(key).emails.send(payload, { idempotencyKey })
       : await new Resend(key).emails.send(payload)
     const { data, error } = result
     if (error) return { sent: false, reason: error.message }
-    if (requireProviderAcceptance && !data?.id) {
+    if (invitation && !data?.id) {
       return { sent: false, reason: 'provider did not accept call request' }
     }
     return { sent: true }

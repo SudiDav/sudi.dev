@@ -32,7 +32,7 @@ describe('30-minute call requests', () => {
   ] as const)('includes the requested %s date, time and time zone', (locale, date, duration) => {
     const start = callStart('2027-01-13', '15:45', now)!
     const body = callRequestBody({
-      email: 'visitor@example.org', startsAt: start.toISOString(), locale,
+      email: 'visitor@example.org', issuedAt: now.toISOString(), startsAt: start.toISOString(), locale,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, note: '',
     })
     expect(body).toContain(date)
