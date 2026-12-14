@@ -14,7 +14,7 @@ import { BlogSearch } from '@/components/blog-search'
 import { FeaturedBlogCard } from '@/components/featured-blog-card'
 import { FilterBar } from '@/components/filter-bar'
 import { NewsletterForm } from '@/components/newsletter-form'
-import { PAGE_GUTTER } from '@/components/layout'
+import { WORK_GUTTER } from '@/components/layout'
 import { ArticleBody } from '@/components/article-body'
 import { getPublishedPost, getPublishedPosts } from '@/lib/content'
 import type { Post } from '@/lib/content.types'
@@ -133,7 +133,7 @@ export async function BlogIndexView({
     <div className="ink-page flex min-h-screen flex-col overflow-x-clip bg-bg-primary">
       <SiteHeader locale={locale} />
 
-      <main className="reading-desk-page mx-auto w-full max-w-[1440px] flex-1">
+      <main className={`reading-desk-page mx-auto w-full max-w-[1440px] flex-1 ${WORK_GUTTER}`}>
         <section className={`blog-hero ink-band ${showFeatured ? '' : 'blog-hero--compact'}`}>
           <div className="blog-hero__intro">
             <p className="blog-hero__path" aria-hidden="true">
@@ -176,9 +176,7 @@ export async function BlogIndexView({
           ) : null}
         </section>
 
-        <div
-          className={`reading-desk-tools flex flex-col justify-between gap-4 pt-7 lg:flex-row lg:items-center ${PAGE_GUTTER}`}
-        >
+        <div id="all-articles" className="reading-desk-tools flex flex-col gap-4 pt-7 lg:flex-row lg:items-center">
           <BlogSearch query={query} locale={locale} />
           <FilterBar
             options={POST_FILTERS}
@@ -189,8 +187,8 @@ export async function BlogIndexView({
           />
         </div>
 
-        <div id="all-articles" className={`reading-desk-index flex flex-col gap-12 pt-8 pb-12 lg:flex-row ${PAGE_GUTTER}`}>
-          <div className="flex flex-1 flex-col gap-1">
+        <div className="reading-desk-index flex flex-col gap-12 pt-8 pb-12 lg:flex-row">
+          <div className="flex min-w-0 flex-1 flex-col gap-1 [&>a:first-child]:pt-0">
             {visibleArticles.length === 0 ? (
               showFeatured ? null : (
                 <p className="py-12 text-sm text-text-secondary">

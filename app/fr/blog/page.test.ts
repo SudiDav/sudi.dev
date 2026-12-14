@@ -51,7 +51,6 @@ vi.mock('@/components/featured-blog-card', () => ({
 vi.mock('@/components/tech-badge', () => ({
   TechBadge: ({ label }: { label: string }) => createElement('span', null, label),
 }))
-vi.mock('@/components/layout', () => ({ PAGE_GUTTER: '' }))
 
 import FrenchBlogPage, { metadata } from './page'
 import { tagLabel } from '../../(english)/blog/views'
@@ -66,6 +65,9 @@ describe('French blog index', () => {
     expect(getPublishedPosts).toHaveBeenCalledWith('fr')
     expect(html).toContain('Des réflexions sur les logiciels')
     expect(html).toContain('Articles récents')
+    expect(html).toContain('href="#all-articles"')
+    expect(html).toContain('id="all-articles"')
+    expect(html.indexOf('id="all-articles"')).toBeLessThan(html.indexOf('Rechercher des articles'))
     expect(html).toContain('Rechercher des articles')
     expect(html).toContain('Filtrer les articles par catégorie')
     expect(html).toContain('Pratiques')
