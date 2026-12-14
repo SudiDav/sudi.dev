@@ -73,6 +73,7 @@ export async function getPublishedPosts(locale: SiteLocale = 'en'): Promise<Post
     if (![data.title, data.excerpt, data.readingTime, body].every(hasText)) return []
     return [{
       ...post, body,
+      cover: hasText(data.cover) ? data.cover : post.cover,
       title: data.title,
       excerpt: data.excerpt,
       readingTime: data.readingTime,

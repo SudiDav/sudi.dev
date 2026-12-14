@@ -61,6 +61,14 @@ describe('French article visibility', () => {
     expect(await getPublishedPosts()).toHaveLength(2)
   })
 
+  it('uses a translated cover when an article has one', async () => {
+    const cover = '/images/blog/banners/tutorial.fr.jpg'
+    files.set('fr/posts/paired.mdx', translation.replace('title:', `cover: ${cover}\ntitle:`))
+
+    expect((await getPublishedPost('paired', 'fr'))?.cover).toBe(cover)
+    expect((await getPublishedPost('paired', 'en'))?.cover).toBe('/images/source.jpg')
+  })
+
   it.each(['draft', 'orphan', 'english-only'])('returns no public French article for %s', async (slug) => {
     expect(await getPublishedPost(slug, 'fr')).toBeNull()
   })
