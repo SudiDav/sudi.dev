@@ -1,9 +1,9 @@
 ---
 title: Outbox et Inbox avec .NET 10
-excerpt: Une seule facture en base quand mon test échoue. Une seule aussi quand il passe. Alors, qu’est-ce qui a changé avec EF Core et PostgreSQL ?
+excerpt: La facture est là. Alors pourquoi la même commande revient-elle en erreur à chaque redémarrage du worker ? Reproduisons la panne avec .NET 10.
 breadcrumb: outbox-inbox
 date: '2026-10-19'
-readingTime: 7 min de lecture
+readingTime: 9 min de lecture
 category: .NET
 cover: /images/blog/banners/outbox-and-inbox-pattern-dotnet-ef-core-postgres.fr.jpg
 featured: false
@@ -16,24 +16,25 @@ tags:
   - Messaging
 ---
 
-Si je passe une commande de **42,50 $**, combien de fois votre service de facturation devrait-il en entendre parler ?
+Imaginez un peu. C’est lundi matin. J’ouvre mon ordinateur et je trouve un message de la comptabilité.
 
-Une seule fois, non ?
+> Sudi, pourquoi cette commande revient toujours en erreur ? J’ai pourtant la facture sous les yeux.
 
-Regardons maintenant ces deux lignes de mon test.
+Je demande le numéro de la commande. Je vérifie dans la base de données et, effectivement, la facture de **42,50 $** est là. Le montant correspond bien à celui de la commande. Je relance le worker et devinez quelle commande revient en erreur ?
 
-```csharp
-Assert.Equal(new[] { id, id }, deliveries);
-var invoice = Assert.Single(invoices);
-```
+Exactement la même.
 
-En fait, je demande que le même message arrive deux fois. Et je veux quand même une seule facture.
+Alors, qu’est-ce que je réponds à la comptabilité ? « Allez-y, envoyez la facture au client » ? Et quand le worker va redémarrer, qu’est-ce qui va se passer ?
 
-« Sudi, il suffit de prendre l’identifiant de la commande comme clé primaire de la facture. » C’est justement ce que j’ai fait. Regardez ce qui se passe.
+En fait, le worker s’est arrêté juste après l’enregistrement de la facture. Il n’a pas eu le temps d’indiquer que le message avait été envoyé. Au redémarrage, il a repris le même message et a essayé de créer une deuxième fois la même facture.
+
+Moi, je veux qu’il réessaie. À quelques millisecondes près, la panne aurait pu se produire avant l’enregistrement de la facture. Et là, le client l’attendrait toujours. **Comment faire pour que le worker puisse réessayer sans risque ?**
+
+Je vais me servir de l’**Outbox** pour garder la trace des messages à envoyer et de l’**Inbox** pour savoir ce que le service de facturation a déjà traité. On va d’abord reproduire la panne, puis modifier une seule méthode pour voir si le worker peut enfin passer à la suite.
 
 ## Commençons par une seule livraison
 
-[Téléchargez le projet .NET 10](/downloads/outbox-inbox-lab.zip) et ouvrez le dossier extrait dans VS Code. Il vous faut le SDK .NET 10 et les outils du serveur PostgreSQL sur macOS ou Linux. Le code de départ est déjà en place.
+[Téléchargez le projet .NET 10](/downloads/outbox-inbox-lab.zip) et ouvrez le dossier extrait dans VS Code. Il vous faut le SDK .NET 10 et les outils du serveur PostgreSQL sur macOS ou Linux. L’Outbox est déjà en place. Pour l’instant, le service de facturation se contente de créer la facture et de l’enregistrer.
 
 Ouvrez un terminal dans le dossier qui contient `run-local.sh`, puis lancez cette commande.
 
@@ -128,13 +129,13 @@ Test Run Failed.
       1 |        1 |        0 |       1
 ```
 
-Ma facture est bien là. Alors pourquoi le test échoue-t-il encore ?
+Vous vous souvenez du message de la comptabilité ? De leur côté, ils voient la facture. De mon côté, je vois une erreur de clé dupliquée. On a tous raison.
 
 Regardez la dernière colonne. **Ce message est toujours en attente.** Si je redémarre le worker dix fois de plus, il récupérera la même ligne dix fois et tentera de créer une facture qui existe déjà.
 
 La clé primaire a fait son travail. Il reste à dire au publisher que j’ai déjà traité ce message et qu’il peut passer au suivant.
 
-## Comment savoir si j’ai déjà reçu ce message ?
+## Comment savoir si la facturation est terminée ?
 
 Je conserve un reçu dans l’**Inbox**. Voici comment j’ai défini les deux clés dans `OnModelCreating`.
 
@@ -213,7 +214,7 @@ Test Run Successful.
 
 Regardez bien les deux identifiants. Ce sont les mêmes. Je n’ai rien changé au test et la panne se produit toujours.
 
-Quand le test échouait, j’avais une seule facture. Maintenant qu’il passe, j’en ai toujours une seule. Ce qui a changé, ce sont les deux dernières colonnes. Le service de facturation a enregistré un reçu et le publisher n’a plus de message en attente.
+Quand le test échouait, j’avais une seule facture. Maintenant qu’il passe, j’en ai toujours une seule. Ce qui a changé, ce sont les deux dernières colonnes. Le service de facturation a enregistré un reçu et le publisher n’a plus de message en attente. Rappelez-vous, on est reparti d’une base vide. Le nouveau code a donc traité le message dès sa première livraison.
 
 ## Avions-nous vraiment besoin de cette transaction ?
 
@@ -244,7 +245,7 @@ Dans cet exemple, je peux observer les deux côtés dans un même test. Avec Rab
 
 Et si vous avez déjà débité le client via un prestataire de paiement, annuler la transaction PostgreSQL ne lui rendra pas son argent. Il vous faudra une clé d’idempotence stable pour ce débit.
 
-## Une dernière question
+## Deux messages pour une même commande ?
 
 Imaginez que vous êtes responsable de l’entrepôt. Deux messages arrivent pour la commande `1842`.
 
@@ -253,6 +254,16 @@ Order 1842    Message 71a9…
 Order 1842    Message b034…
 ```
 
-Une seule commande. Deux identifiants de message différents.
+Vous envoyez un colis au client ou deux ? Notre Inbox laisserait passer les deux messages. Si on ne doit expédier qu’un seul colis par commande, il faudra aussi faire respecter cette règle du côté des expéditions. Je vous laisse y réfléchir.
 
-**Le client recevra-t-il un colis ou deux ?**
+## Alors, on peut envoyer la facture ?
+
+Oui, c’est la bonne. Allez-y, envoyez-la au client.
+
+Et le message du lundi matin ? Il me reste à m’en occuper. L’ancien code a créé la facture sans enregistrer de reçu. J’ai reproduit ce cas avec le nouveau consommateur et j’ai retrouvé la même erreur de clé dupliquée. Je dois donc retrouver la commande qui correspond au message en attente et vérifier la facture existante avant de marquer le message comme traité.
+
+Pour la prochaine commande, les choses changent. Si le worker s’arrête avant la validation de la transaction, il pourra créer la facture à la prochaine tentative. S’il s’arrête juste après, le reçu lui indique que le travail est déjà fait.
+
+Faites l’essai dans votre application. Arrêtez un traitement juste après l’enregistrement des données, puis redonnez-lui le même message. **Est-ce qu’il arrive à terminer son travail et à passer à la suite ?**
+
+C’est ce qu’on vient de vérifier avec notre commande de 42,50 $ en appliquant la correction dès la première livraison du message. Une seule facture, aucun message en attente et personne n’a eu à corriger les données à la main.
