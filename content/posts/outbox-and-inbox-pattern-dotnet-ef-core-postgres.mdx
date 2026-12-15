@@ -3,7 +3,7 @@ title: Outbox and Inbox in .NET 10
 excerpt: The invoice is right there. So why does the same order keep failing every time I restart the worker? Let’s reproduce the crash and fix it in .NET 10.
 breadcrumb: outbox-inbox
 date: '2026-10-19'
-readingTime: 8 min read
+readingTime: 9 min read
 category: .NET
 cover: /images/blog/banners/outbox-and-inbox-pattern-dotnet-ef-core-postgres.en.jpg
 featured: false
@@ -32,9 +32,17 @@ I want the worker to retry. If it had stopped a few milliseconds earlier, we’d
 
 I’ll use an **outbox** to keep track of what I need to send and an **inbox** to remember what invoicing has already done. Let’s reproduce the problem first, then change one method and see if we can get that worker to move on.
 
-## Let’s run it once
+## Follow along in VS Code
 
-[Download the .NET 10 project](/downloads/outbox-inbox-lab.zip) and open the extracted folder in VS Code. You’ll need the .NET 10 SDK and the PostgreSQL server tools on macOS or Linux. The starter project already has an outbox. The invoice consumer simply creates an invoice and saves it.
+If you’d like to try this with me, I’ve put [the source code on GitHub under TryKatch](https://github.com/TryKatch/outbox-inbox). You can also [download the project as a ZIP](/downloads/outbox-inbox-lab.zip). You’ll need the .NET 10 SDK and the PostgreSQL server tools on macOS or Linux.
+
+Open the project folder in VS Code. Before we run anything, let me show you where we’ll be working. In the Explorer on the left, expand these three folders.
+
+- In `src`, open [Program.cs](https://github.com/TryKatch/outbox-inbox/blob/main/src/OutboxInboxLab/Program.cs). The publisher and the invoice consumer are both here. We’ll change just the consumer.
+- In `tests`, open [OutboxFlowTests.cs](https://github.com/TryKatch/outbox-inbox/blob/main/tests/OutboxInboxLab.Tests/OutboxFlowTests.cs). This is where I create the $42.50 order, stop the worker and try again.
+- In `stages`, you’ll find [the starter code](https://github.com/TryKatch/outbox-inbox/tree/main/stages/starter) and [the finished solution](https://github.com/TryKatch/outbox-inbox/blob/main/stages/implemented/Program.cs). Keep these for comparison. The project already opens with the starter code in `src`.
+
+## Let’s run it once
 
 Open the terminal in the folder that contains `run-local.sh` and run this.
 
