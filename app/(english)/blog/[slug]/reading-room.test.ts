@@ -40,6 +40,7 @@ vi.mock('@/components/site-header', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/site-footer', () => ({ SiteFooter: () => null }))
 vi.mock('@/components/article-item', () => ({ ArticleItem: () => null }))
 
+import { getPublishedPost } from '@/lib/content'
 import ArticlePage from './page'
 
 describe('article reading room', () => {
@@ -49,8 +50,23 @@ describe('article reading room', () => {
     )
 
     expect(html).toContain('article-reading-room__paper')
+    expect(html).toContain('h-60')
     expect(html).toContain('A live article title')
     expect(html).toContain('%2Fimages%2Fblog%2Fnow.png')
     expect(html).toContain('data-comments-enabled')
+  })
+
+  it('keeps the entire branded banner visible in the reading room', async () => {
+    const post = await getPublishedPost('room-test')
+    vi.mocked(getPublishedPost).mockResolvedValueOnce({
+      ...post!, cover: '/images/blog/banners/tutorial.en.jpg',
+    })
+    const html = renderToStaticMarkup(
+      await ArticlePage({ params: Promise.resolve({ slug: 'room-test' }) }),
+    )
+
+    expect(html).toContain('aspect-video')
+    expect(html).toContain('%2Fimages%2Fblog%2Fbanners%2Ftutorial.en.jpg')
+    expect(html).not.toContain('lg:h-100')
   })
 })

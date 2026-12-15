@@ -8,6 +8,7 @@ import { OutboundLink } from '@/components/outbound-link'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { ArticleItem } from '@/components/article-item'
+import { ArticleCover } from '@/components/article-cover'
 import { ArticleComments } from '@/components/article-comments'
 import { TechBadge } from '@/components/tech-badge'
 import { BlogSearch } from '@/components/blog-search'
@@ -290,18 +291,7 @@ export async function ArticleView({ slug, locale }: { slug: string; locale: Site
           </div>
         </header>
 
-        <div className="article-reading-room__cover-wrap px-4 md:px-8 lg:px-30">
-          <div className="article-reading-room__cover relative h-60 w-full overflow-hidden rounded-2xl bg-bg-elevated lg:h-100">
-            <Image
-              src={post.cover}
-              alt={post.title}
-              fill
-              sizes="(max-width: 1024px) 100vw, 1200px"
-              className="object-cover"
-              priority
-            />
-          </div>
-        </div>
+        <ArticleCover src={post.cover} title={post.title} />
 
         <div className="article-reading-room__paper flex flex-col gap-7 px-4 py-12 md:px-8 lg:px-40 xl:px-90">
           <ArticleBody body={post.body} locale={locale} />
