@@ -34,9 +34,11 @@ I’ll use an **outbox** to keep track of what I need to send and an **inbox** t
 
 ## Follow along in VS Code
 
-If you’d like to try this with me, I’ve put [the source code on GitHub under TryKatch](https://github.com/TryKatch/outbox-inbox). You can also [download the project as a ZIP](/downloads/outbox-inbox-lab.zip). You’ll need the .NET 10 SDK and the PostgreSQL server tools on macOS or Linux.
+I recorded [the whole walkthrough in VS Code](https://www.youtube.com/watch?v=vCe6Tusd7ZM). I’ll show you around the project at [0:44](https://www.youtube.com/watch?v=vCe6Tusd7ZM&t=44s), then we’ll [crash the worker on purpose at 3:13](https://www.youtube.com/watch?v=vCe6Tusd7ZM&t=193s).
 
-Open the project folder in VS Code. Before we run anything, let me show you where we’ll be working. In the Explorer on the left, expand these three folders.
+I’ve put [the source code on GitHub under TryKatch](https://github.com/TryKatch/outbox-inbox). You can also [download the project as a ZIP](/downloads/outbox-inbox-lab.zip). You’ll need the .NET 10 SDK and the PostgreSQL server tools on macOS or Linux.
+
+Open the project in VS Code and expand these three folders in the Explorer on the left.
 
 - In `src`, open [Program.cs](https://github.com/TryKatch/outbox-inbox/blob/main/src/OutboxInboxLab/Program.cs). The publisher and the invoice consumer are both here. We’ll change just the consumer.
 - In `tests`, open [OutboxFlowTests.cs](https://github.com/TryKatch/outbox-inbox/blob/main/tests/OutboxInboxLab.Tests/OutboxFlowTests.cs). This is where I create the $42.50 order, stop the worker and try again.

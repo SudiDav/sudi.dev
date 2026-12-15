@@ -34,9 +34,11 @@ Je vais me servir de l’**Outbox** pour garder la trace des messages à envoyer
 
 ## Suivez-moi dans VS Code
 
-Si vous voulez faire l’exercice avec moi, j’ai mis [le code source sur le compte GitHub de TryKatch](https://github.com/TryKatch/outbox-inbox). Vous pouvez aussi [télécharger le projet au format ZIP](/downloads/outbox-inbox-lab.zip). Il vous faut le SDK .NET 10 et les outils du serveur PostgreSQL sous macOS ou Linux.
+J’ai filmé [tout l’exercice dans VS Code](https://www.youtube.com/watch?v=vCe6Tusd7ZM) en anglais. À [0:44](https://www.youtube.com/watch?v=vCe6Tusd7ZM&t=44s), je vous montre comment le projet est organisé. À [3:13](https://www.youtube.com/watch?v=vCe6Tusd7ZM&t=193s), on provoque la panne ensemble.
 
-Ouvrez le dossier du projet dans VS Code. Avant de lancer le test, je vous montre où on va travailler. Dans l’explorateur à gauche, dépliez ces trois dossiers.
+J’ai mis [le code source sur le compte GitHub de TryKatch](https://github.com/TryKatch/outbox-inbox). Vous pouvez aussi [télécharger le projet au format ZIP](/downloads/outbox-inbox-lab.zip). Il vous faut le SDK .NET 10 et les outils du serveur PostgreSQL sous macOS ou Linux.
+
+Ouvrez le projet dans VS Code et dépliez ces trois dossiers dans l’explorateur à gauche.
 
 - Dans `src`, ouvrez [Program.cs](https://github.com/TryKatch/outbox-inbox/blob/main/src/OutboxInboxLab/Program.cs). Vous y trouverez le publisher et le consommateur qui crée la facture. On va modifier uniquement le consommateur.
 - Dans `tests`, ouvrez [OutboxFlowTests.cs](https://github.com/TryKatch/outbox-inbox/blob/main/tests/OutboxInboxLab.Tests/OutboxFlowTests.cs). C’est ici que je crée la commande de 42,50 $, que je provoque la panne et que je relance le worker.
