@@ -1,9 +1,9 @@
 ---
 title: Outbox and Inbox in .NET 10
-excerpt: I got one invoice when my test failed and one invoice when it passed. Let me show you what changed in EF Core and PostgreSQL.
+excerpt: The invoice is right there. So why does the same order keep failing every time I restart the worker? Let’s reproduce the crash and fix it in .NET 10.
 breadcrumb: outbox-inbox
 date: '2026-10-19'
-readingTime: 7 min read
+readingTime: 8 min read
 category: .NET
 cover: /images/blog/banners/outbox-and-inbox-pattern-dotnet-ef-core-postgres.en.jpg
 featured: false
@@ -16,24 +16,25 @@ tags:
   - Messaging
 ---
 
-If I place an order for **$42.50**, how many times should your invoicing service hear about it?
+Imagine it’s Monday morning. I open my laptop and there’s a message from accounts.
 
-Once, right?
+> Sudi, why does invoicing keep failing for this order? I’ve got the invoice right here.
 
-Now look at these two lines from my test.
+So I ask for the order number. I check the database and, sure enough, there’s the invoice for **$42.50**. The amount matches the order. I restart the worker and guess which order fails again?
 
-```csharp
-Assert.Equal(new[] { id, id }, deliveries);
-var invoice = Assert.Single(invoices);
-```
+The very same one.
 
-I’m actually asking for the same message to arrive twice. And I still want one invoice.
+Now, what do I tell the person waiting on the other end? “Go ahead and send it to the customer”? And what happens the next time that worker runs?
 
-You might be thinking, “Sudi, just make the order ID the primary key on the invoice.” I did. Let me show you what happened.
+Here’s what happened. The worker stopped just after the invoice was saved. It never got a chance to record that it had delivered the message. When it came back up, it picked up the same message and tried to create the invoice all over again.
+
+I want the worker to retry. If it had stopped a few milliseconds earlier, we’d still owe that customer an invoice. **How do we make it safe to try again?**
+
+I’ll use an **outbox** to keep track of what I need to send and an **inbox** to remember what invoicing has already done. Let’s reproduce the problem first, then change one method and see if we can get that worker to move on.
 
 ## Let’s run it once
 
-[Download the .NET 10 project](/downloads/outbox-inbox-lab.zip) and open the extracted folder in VS Code. You’ll need the .NET 10 SDK and the PostgreSQL server tools on macOS or Linux. The starter code is already in place.
+[Download the .NET 10 project](/downloads/outbox-inbox-lab.zip) and open the extracted folder in VS Code. You’ll need the .NET 10 SDK and the PostgreSQL server tools on macOS or Linux. The starter project already has an outbox. The invoice consumer simply creates an invoice and saves it.
 
 Open the terminal in the folder that contains `run-local.sh` and run this.
 
@@ -128,13 +129,13 @@ Test Run Failed.
       1 |        1 |        0 |       1
 ```
 
-There’s my one invoice. So why am I still getting a failed test?
+Remember that message from accounts? They’re looking at the invoice. I’m looking at the duplicate key error. We’re both right.
 
 Look at the last column. **That message is still pending.** If I restart the worker ten more times, it will pick up the same row ten more times and try to create an invoice that already exists.
 
 The primary key did its job. I still need to tell the publisher, “I’ve already handled this one. You can move on.”
 
-## How do I know I’ve seen this message before?
+## How do I know invoicing finished the job?
 
 I keep a receipt in the **inbox**. Here’s how I’ve defined the two keys in `OnModelCreating`.
 
@@ -213,7 +214,7 @@ Test Run Successful.
 
 Compare the two IDs. They’re identical. I haven’t removed the crash or changed the test.
 
-I had one invoice when the test failed. I still have one invoice now. The difference is that invoicing has a receipt, and the publisher has nothing left to retry.
+I had one invoice when the test failed. I still have one invoice now. Look at the last two columns. Invoicing has a receipt, and the publisher has nothing left to retry. Remember, this run started with a fresh database. The new code handled the very first delivery too.
 
 ## Did we really need that transaction?
 
@@ -244,7 +245,7 @@ In this example, I can see both sides in one test. With RabbitMQ, the publisher 
 
 Also, if you charge a customer through a payment provider, rolling back PostgreSQL won’t put the money back in their account. You’ll need a stable idempotency key for that charge.
 
-## One last question
+## What if the same order has two message IDs?
 
 Imagine you run the warehouse. Two messages come in for order `1842`.
 
@@ -253,6 +254,16 @@ Order 1842    Message 71a9…
 Order 1842    Message b034…
 ```
 
-Same order. Different message IDs.
+Would you send the customer one package or two? Our inbox would let both messages through. If the rule is one shipment per order, we need a way to enforce that rule in shipping too. I’ll leave that one with you.
 
-**Does the customer get one package, or two?**
+## So, can accounts send the invoice?
+
+Yes. That’s the right invoice. Go ahead and send it.
+
+And that message from Monday morning? I still have to deal with it. The old code created the invoice without a receipt. I tried running the new consumer against that exact situation and got the same duplicate key error. I need to match the pending message to the order and verify the existing invoice before I mark that delivery as handled.
+
+Here’s what changes for the next order. If the worker stops before the commit, it can create the invoice on the next attempt. If it stops just after the commit, the receipt tells it the work is done.
+
+Try this with a job in your own application. Stop it just after it saves its work, then give it the same message again. **Can it finish the retry and move on?**
+
+With the fix in place from the first delivery, that’s exactly what happened in our $42.50 test. One invoice, nothing left pending, and nobody had to fix the data by hand.
