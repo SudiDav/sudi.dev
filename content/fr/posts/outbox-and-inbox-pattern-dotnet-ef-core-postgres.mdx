@@ -32,9 +32,17 @@ Moi, je veux qu’il réessaie. À quelques millisecondes près, la panne aurait
 
 Je vais me servir de l’**Outbox** pour garder la trace des messages à envoyer et de l’**Inbox** pour savoir ce que le service de facturation a déjà traité. On va d’abord reproduire la panne, puis modifier une seule méthode pour voir si le worker peut enfin passer à la suite.
 
-## Commençons par une seule livraison
+## Suivez-moi dans VS Code
 
-[Téléchargez le projet .NET 10](/downloads/outbox-inbox-lab.zip) et ouvrez le dossier extrait dans VS Code. Il vous faut le SDK .NET 10 et les outils du serveur PostgreSQL sur macOS ou Linux. L’Outbox est déjà en place. Pour l’instant, le service de facturation se contente de créer la facture et de l’enregistrer.
+Si vous voulez faire l’exercice avec moi, j’ai mis [le code source sur le compte GitHub de TryKatch](https://github.com/TryKatch/outbox-inbox). Vous pouvez aussi [télécharger le projet au format ZIP](/downloads/outbox-inbox-lab.zip). Il vous faut le SDK .NET 10 et les outils du serveur PostgreSQL sous macOS ou Linux.
+
+Ouvrez le dossier du projet dans VS Code. Avant de lancer le test, je vous montre où on va travailler. Dans l’explorateur à gauche, dépliez ces trois dossiers.
+
+- Dans `src`, ouvrez [Program.cs](https://github.com/TryKatch/outbox-inbox/blob/main/src/OutboxInboxLab/Program.cs). Vous y trouverez le publisher et le consommateur qui crée la facture. On va modifier uniquement le consommateur.
+- Dans `tests`, ouvrez [OutboxFlowTests.cs](https://github.com/TryKatch/outbox-inbox/blob/main/tests/OutboxInboxLab.Tests/OutboxFlowTests.cs). C’est ici que je crée la commande de 42,50 $, que je provoque la panne et que je relance le worker.
+- Dans `stages`, vous trouverez [le code de départ](https://github.com/TryKatch/outbox-inbox/tree/main/stages/starter) et [la solution complète](https://github.com/TryKatch/outbox-inbox/blob/main/stages/implemented/Program.cs). Gardez-les pour comparer. Le dossier `src` contient déjà le code de départ.
+
+## Commençons par une seule livraison
 
 Ouvrez un terminal dans le dossier qui contient `run-local.sh`, puis lancez cette commande.
 
