@@ -32,12 +32,6 @@
 .ink-page .site-header nav [role='group'] a:focus-visible {
   outline-color: var(--ink-accent);
 }
-.ink-page .site-header .logo-mark-sculpture {
-  filter: brightness(1.2) saturate(1.16) drop-shadow(0 2px 5px rgb(0 0 0 / 28%));
-}
-.ink-page .site-header .logo-mark-wordmark {
-  filter: brightness(1.55) saturate(1.12);
-}
 .ink-page .mobile-navigation {
   border-color: var(--ink-line);
   background: var(--ink);

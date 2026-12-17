@@ -62,11 +62,11 @@ function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <Image
-        src="/images/sudi-logo.png"
+        src="/images/sudi-logo-on-navy.svg"
         alt="Sudi David"
-        width={80}
-        height={33}
-        className={compact ? 'h-[27px] w-16 object-contain' : 'h-[33px] w-20 object-contain'}
+        width={145}
+        height={31}
+        className={compact ? 'h-[27px] w-[120px] object-contain' : 'h-[33px] w-[145px] object-contain'}
       />
       <span className="font-mono text-[10px] tracking-[2px] text-admin-sidebar-text">ADMIN</span>
     </div>
