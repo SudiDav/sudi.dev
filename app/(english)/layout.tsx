@@ -2,11 +2,9 @@ import type { Metadata } from 'next'
 import { getSettings } from '@/lib/site'
 import { buildSiteMetadata } from '@/lib/seo'
 import { SiteDocument } from '@/app/site-document'
-import { languageAlternates } from '@/lib/locale'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSettings()
-  return { ...buildSiteMetadata(settings), alternates: { canonical: '/', languages: languageAlternates('/') } }
+  return buildSiteMetadata(await getSettings())
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

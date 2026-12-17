@@ -165,3 +165,22 @@ This cuts Hashnode off, which is the intended outcome. The old flat post URLs
 - Comment once yourself. giscus creates the discussion on first comment, so
   until then the Discussions tab is legitimately empty.
 - Subscribe with your own address and check the notification arrives.
+
+## IndexNow
+
+After a successful Vercel production deployment, the IndexNow workflow compares
+the release with the previous successful deployment. It uses the site’s own
+publication rules for English and French articles. New and edited posts,
+removals, and changes to the main pages, settings, projects, or social cards
+can trigger notifications. Preview deployments and drafts are excluded.
+
+The workflow checks the public ownership file at `https://sudi.dev/indexnow.txt`
+against `public/indexnow.txt` before sending a batch to IndexNow. This file is
+intentionally public. No additional credentials are needed. Participating search
+engines, including Bing, decide whether to crawl the submitted URLs. Keep using
+the sitemap for Google Search Console and for initial discovery.
+
+To preview a release locally with Node 24, install the locked dependencies and
+run `node scripts/indexnow.mjs <previous-full-sha> <current-full-sha>`.
+Only the production workflow passes `--submit`. Inspect its log for delivery
+failures and rerun the job after correcting the underlying issue.

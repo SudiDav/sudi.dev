@@ -8,7 +8,8 @@ import { CompanyShowcase } from '@/components/company-showcase'
 import { WORK_GUTTER } from '@/components/layout'
 import { getProjects } from '@/lib/content'
 import { filterProjects, PROJECT_FILTERS } from '@/lib/filters'
-import { localizedMetadata, type SiteLocale } from '@/lib/locale'
+import type { SiteLocale } from '@/lib/locale'
+import { sectionMetadata } from '@/lib/seo'
 import '../ink-page.css'
 import './work-hero.css'
 import '@/components/work-exhibition.css'
@@ -16,7 +17,9 @@ import '@/components/work-exhibition.css'
 const DESCRIPTION = 'I build software that helps banks clear payments, schools track attendance, and farmers find buyers.'
 const DESCRIPTION_FR = 'Je développe des logiciels qui aident les banques à traiter les paiements, les écoles à suivre les présences et les agriculteurs à trouver des acheteurs.'
 
-export const metadata = localizedMetadata('en', '/work', 'Work', DESCRIPTION)
+export function generateMetadata() {
+  return sectionMetadata('en', '/work', 'Work', DESCRIPTION)
+}
 
 const CAREER_START = 2017
 
