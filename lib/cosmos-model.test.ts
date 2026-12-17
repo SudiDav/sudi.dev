@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { Color } from 'three'
 import { describe, expect, it } from 'vitest'
 import { WORLD_SECTORS } from '@/components/world/world-data'
 
@@ -9,8 +10,8 @@ function readGlb(name = 'cosmos.glb') {
   const length = file.readUInt32LE(12)
   return JSON.parse(file.toString('utf8', 20, 20 + length)) as {
     nodes: { name: string }[]
-    meshes: { name: string; primitives: { mode?: number }[] }[]
-    materials: { name: string }[]
+    meshes: { name: string; primitives: { mode?: number; material?: number }[] }[]
+    materials: { name: string; pbrMetallicRoughness?: { baseColorFactor?: number[] } }[]
     accessors: { count: number }[]
     animations?: { channels: { target: { node: number } }[]; samplers: { input: number }[] }[]
   }
@@ -75,6 +76,14 @@ describe('Blender cosmos model', () => {
   it('exports the orbital traces and the sculpted two-tone mark', () => {
     expect(names).toContain('OrbitTraces')
     expect(glb.materials.map(material => material.name)).toEqual(expect.arrayContaining(['OrbitTrace', 'LogoPorcelain']))
+  })
+
+  it('uses the header mark’s pearl and blue on the two sculpted halves', () => {
+    for (const [name, expected] of [['LogoTop', 'e5efff'], ['LogoBottom', '76a8ff']]) {
+      const material = glb.meshes.find(mesh => mesh.name === name)!.primitives[0].material!
+      const colour = glb.materials[material].pbrMetallicRoughness!.baseColorFactor!
+      expect(new Color().fromArray(colour).getHexString()).toBe(expected)
+    }
   })
 
   it('stays minimal: no orbit for the S, no gyroscope, moons or planet rings', () => {
