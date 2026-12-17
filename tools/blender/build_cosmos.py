@@ -396,8 +396,8 @@ def main():
         'FrameBronze': material('FrameBronze', '#9C7C51', 0.68, 0.28),
         'OrbitTrace': material('OrbitTrace', '#8F7C62', 0.4, 0.38, 0.015),
         'Glow': material('Glow', '#9EACC9', 0, 0.6, 1.4),
-        'Logo': material('Logo', '#607EBC', 0.58, 0.22, 0.06),
-        'LogoPorcelain': material('LogoPorcelain', '#E7E4DF', 0.08, 0.23),
+        'Logo': material('Logo', LOGO['colours'][1], 0.58, 0.22, 0.06),
+        'LogoPorcelain': material('LogoPorcelain', LOGO['colours'][0], 0.08, 0.23),
     }
     build_yin_yang(mats)
     build_logo(mats)
