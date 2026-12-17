@@ -1,13 +1,11 @@
 ---
-title: The Outbox and Inbox Pattern in .NET 10 with EF Core and PostgreSQL
-excerpt: >-
-  Saving data and publishing an event are two separate writes, and sooner or
-  later one of them fails. Here is how the outbox and inbox patterns fix that
-  with EF Core and PostgreSQL.
+title: Outbox and Inbox in .NET 10
+excerpt: The invoice is right there. So why does the same order keep failing every time I restart the worker? Let’s reproduce the crash and fix it in .NET 10.
+breadcrumb: outbox-inbox
 date: '2026-10-19'
 readingTime: 9 min read
 category: .NET
-cover: /images/blog/outbox-inbox-cover.png
+cover: /images/blog/banners/outbox-and-inbox-pattern-dotnet-ef-core-postgres.en.jpg
 featured: false
 status: Published
 tags:
@@ -18,248 +16,264 @@ tags:
   - Messaging
 ---
 
-## Why these patterns exist
+Imagine it’s Monday morning. I open my laptop and there’s a message from accounts.
 
-Most systems today are not one application. An order service, a payment service, an invoicing service and a notification service each own their own data, and they tell each other what happened by sending messages through a broker like RabbitMQ or Azure Service Bus.
+> Sudi, why does invoicing keep failing for this order? I’ve got the invoice right here.
 
-That works well until one message goes missing or arrives twice. Then the problems are not technical anymore. A customer pays with mobile money, the money leaves their account, but the service that sends the receipt never hears about it, so they call support thinking they were robbed. Or a loan disbursement message is delivered twice, and the same customer gets paid out twice. Bugs like these do not crash anything. You find them weeks later in a reconciliation report, or when a customer complains.
+So I ask for the order number. I check the database and, sure enough, there’s the invoice for **$42.50**. The amount matches the order. I restart the worker and guess which order fails again?
 
-The outbox and inbox patterns exist because a database and a broker cannot share one transaction. The outbox makes sure a message is never lost when the data is saved. The inbox makes sure a message that arrives twice is only acted on once. Together, they let separate services agree on what happened, even when pods restart and networks fail.
+The very same one.
 
-Here is where it goes wrong in code.
+Now, what do I tell the person waiting on the other end? “Go ahead and send it to the customer”? And what happens the next time that worker runs?
 
-## The bug in two lines
+Here’s what happened. The worker stopped just after the invoice was saved. It never got a chance to record that it had delivered the message. When it came back up, it picked up the same message and tried to create the invoice all over again.
 
-A lot of event-driven .NET code looks like this:
+I want the worker to retry. If it had stopped a few milliseconds earlier, we’d still owe that customer an invoice. **How do we make it safe to try again?**
+
+I’ll use an **outbox** to keep track of what I need to send and an **inbox** to remember what invoicing has already done. Let’s reproduce the problem first, then change one method and see if we can get that worker to move on.
+
+## Follow along in VS Code
+
+I recorded [the whole walkthrough in VS Code](https://www.youtube.com/watch?v=vCe6Tusd7ZM). I’ll show you around the project at [0:44](https://www.youtube.com/watch?v=vCe6Tusd7ZM&t=44s), then we’ll [crash the worker on purpose at 3:13](https://www.youtube.com/watch?v=vCe6Tusd7ZM&t=193s).
+
+I’ve put [the source code on GitHub under TryKatch](https://github.com/TryKatch/outbox-inbox). You can also [download the project as a ZIP](/downloads/outbox-inbox-lab.zip). You’ll need the .NET 10 SDK and the PostgreSQL server tools on macOS or Linux.
+
+Open the project in VS Code and expand these three folders in the Explorer on the left.
+
+- In `src`, open [Program.cs](https://github.com/TryKatch/outbox-inbox/blob/main/src/OutboxInboxLab/Program.cs). The publisher and the invoice consumer are both here. We’ll change just the consumer.
+- In `tests`, open [OutboxFlowTests.cs](https://github.com/TryKatch/outbox-inbox/blob/main/tests/OutboxInboxLab.Tests/OutboxFlowTests.cs). This is where I create the $42.50 order, stop the worker and try again.
+- In `stages`, you’ll find [the starter code](https://github.com/TryKatch/outbox-inbox/tree/main/stages/starter) and [the finished solution](https://github.com/TryKatch/outbox-inbox/blob/main/stages/implemented/Program.cs). Keep these for comparison. The project already opens with the starter code in `src`.
+
+## Let’s run it once
+
+Open the terminal in the folder that contains `run-local.sh` and run this.
+
+```bash
+./run-local.sh once
+```
+
+If your ZIP extractor dropped the execute permission, use `sh run-local.sh once`.
+
+```text
+Test Run Successful.
+ orders | invoices | receipts | pending
+--------+----------+----------+---------
+      1 |        1 |        0 |       0
+```
+
+One order, one invoice. The publisher has nothing left to send. We haven’t used the inbox yet, which explains the zero under `receipts`.
+
+Each time you run the script, it starts a fresh PostgreSQL database. The two deliveries we’re about to test happen **within the same run**.
+
+## What happens if I save the order and the app stops?
+
+Open `tests/OutboxInboxLab.Tests/OutboxFlowTests.cs`. There are two IDs here.
+
+```csharp
+var order = new Order(Guid.NewGuid(), 42.50m);
+var id = Guid.NewGuid();
+```
+
+The first one identifies your order. The second one identifies the message I’m going to send about that order.
+
+Suppose I save your order, then the application stops before I tell invoicing about it. When the application comes back up, where do I find the message I was supposed to send?
+
+That’s what the **outbox** is for. I save the message alongside the order.
 
 ```csharp
 db.Orders.Add(order);
+var placed = new OrderPlaced(order.Id, order.Total);
+db.Outbox.Add(new OutboxMessage
+{
+    Id = id,
+    Payload = JsonSerializer.Serialize(placed)
+});
 await db.SaveChangesAsync();
-
-await bus.PublishAsync(new OrderPlaced(order.Id, order.CustomerEmail, order.Total));
 ```
 
-It looks fine and the tests pass. In production, it will eventually drop an event without telling you.
+Notice where I call `SaveChangesAsync`. With PostgreSQL, [EF Core commits both inserts together](https://learn.microsoft.com/en-us/ef/core/saving/transactions). If the application stops straight after that call, I can still find the message in the outbox.
 
-Say the pod restarts, or the broker is down for ten seconds, right after `SaveChangesAsync`. The order is in the database, but the event never leaves the process. The customer is never invoiced and no confirmation email goes out. Nothing threw an exception, so there is no error in the logs to find.
+## The three lines I want you to look at
 
-Swapping the two lines gives you the opposite bug. The event goes out, the save fails, and another service starts working on an order that does not exist.
-
-This is the dual write problem. You write to your database and to your broker, and no transaction covers both. The outbox pattern fixes the sending side, and the inbox pattern fixes the receiving side.
-
-![Outbox and inbox flow: the order and its event are saved in one transaction, published at least once, and handled once per consumer](/images/blog/outbox-inbox-pattern.png)
-
-## The outbox: make the event part of the transaction
-
-Instead of publishing the event directly, you save it to a table in the same database, in the same transaction as the order. Either both rows are saved or neither is.
+In `src/OutboxInboxLab/Program.cs`, open `OutboxPublisher`. It picks up the rows where `ProcessedAt` is still null. For each row, it does this.
 
 ```csharp
-public sealed class OutboxMessage
-{
-    public Guid Id { get; init; }
-    public string Type { get; init; } = "";
-    public string Payload { get; init; } = "";
-    public DateTime OccurredAt { get; init; }
-    public DateTime? ProcessedAt { get; set; }
-    public int Attempts { get; set; }
-    public DateTime? NextAttemptAt { get; set; }
-    public string? Error { get; set; }
-
-    public static OutboxMessage From<T>(T message) => new()
-    {
-        Id = Guid.CreateVersion7(),
-        Type = typeof(T).Name,
-        Payload = JsonSerializer.Serialize(message),
-        OccurredAt = DateTime.UtcNow
-    };
-}
+await deliver(item.Id, payload, ct);
+item.ProcessedAt = DateTimeOffset.UtcNow;
+await db.SaveChangesAsync(ct);
 ```
 
-`Guid.CreateVersion7()` gives you time-ordered IDs. New rows land at the end of the primary key index instead of at random places in it, which keeps inserts cheap.
+The first line can finish its work on the invoicing side before the last line saves anything on the publishing side.
 
-In the model, I store the payload as `jsonb` and add a partial index that only covers messages that have not been sent yet. The index stays small even when the table holds millions of old rows.
+So let’s stop right there.
+
+In the test, a local function called `Deliver` stands in for the broker. It opens a separate database context for invoicing. As soon as the consumer finishes, I throw an exception on the first delivery.
 
 ```csharp
-b.Entity<OutboxMessage>(e =>
-{
-    e.Property(x => x.Payload).HasColumnType("jsonb");
-    e.HasIndex(x => x.OccurredAt).HasFilter("processed_at IS NULL");
-});
+await new InvoiceConsumer(db).HandleAsync(key, data, ct);
+
+if (!once && deliveries.Count == 1)
+    throw new IOException("Crash before marking sent");
 ```
 
-The SQL in this post uses snake_case names like `outbox_messages` and `processed_at`. EF Core does not create those by default. It would name the table `OutboxMessages` and the column `ProcessedAt`. So the sample registers the context with `UseSnakeCaseNamingConvention()` from the `EFCore.NamingConventions` package:
+The invoice is already in PostgreSQL. The publisher never gets to update `ProcessedAt`.
+
+The test expects that exception, then starts the publisher again with a fresh context.
 
 ```csharp
-builder.Services.AddDbContext<AppDbContext>(o => o
-    .UseNpgsql(builder.Configuration.GetConnectionString("Default"))
-    .UseSnakeCaseNamingConvention());
+await Assert.ThrowsAsync<IOException>(Publish);
+await Publish();
 ```
 
-If you leave that line out, the partial index and the raw SQL fail with "relation does not exist".
+Go back to the terminal. This time, leave off `once`.
 
-The endpoint has no broker call at all:
-
-```csharp
-app.MapPost("/orders", async (PlaceOrder request, AppDbContext db) =>
-{
-    var order = new Order
-    {
-        Id = Guid.CreateVersion7(),
-        CustomerEmail = request.Email,
-        Total = request.Total,
-        CreatedAt = DateTime.UtcNow
-    };
-
-    db.Orders.Add(order);
-    db.OutboxMessages.Add(OutboxMessage.From(
-        new OrderPlaced(order.Id, order.CustomerEmail, order.Total)));
-
-    await db.SaveChangesAsync();
-    return Results.Created($"/orders/{order.Id}", new { order.Id });
-});
+```bash
+./run-local.sh
 ```
-
-EF Core wraps one `SaveChangesAsync` call in one database transaction. If it succeeds, the order and its event are both on disk. If it fails, neither is. You now have one write instead of two.
-
-## Sending what is in the outbox
-
-Something still has to move those rows to the broker. For most systems, a `BackgroundService` that polls the table every second is enough:
-
-```csharp
-private async Task PublishBatchAsync(CancellationToken ct)
-{
-    await using var scope = scopes.CreateAsyncScope();
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await using var tx = await db.Database.BeginTransactionAsync(ct);
-
-    var batch = await db.OutboxMessages
-        .FromSql($"""
-            SELECT * FROM outbox_messages
-            WHERE processed_at IS NULL
-              AND (next_attempt_at IS NULL OR next_attempt_at <= now())
-            ORDER BY occurred_at
-            LIMIT {BatchSize}
-            FOR UPDATE SKIP LOCKED
-            """)
-        .ToListAsync(ct);
-
-    foreach (var message in batch)
-    {
-        try
-        {
-            await bus.PublishAsync(new Envelope(message.Id, message.Type, message.Payload), ct);
-            message.ProcessedAt = DateTime.UtcNow;
-        }
-        catch (Exception ex)
-        {
-            message.Attempts++;
-            message.Error = ex.Message;
-            message.NextAttemptAt = DateTime.UtcNow + Backoff(message.Attempts);
-            break;
-        }
-    }
-
-    await db.SaveChangesAsync(ct);
-    await tx.CommitAsync(ct);
-}
-
-private static TimeSpan Backoff(int attempts) =>
-    TimeSpan.FromSeconds(Math.Min(Math.Pow(2, attempts), MaxBackoff.TotalSeconds));
-```
-
-The line that matters is `FOR UPDATE SKIP LOCKED`. You probably run more than one instance of your API. Without that line, two instances read the same rows and publish every event twice. With it, each instance locks the rows it picked, and the other instances skip those rows and take the next ones. PostgreSQL handles the coordination, so you do not need a distributed lock.
-
-`FromSql` with an interpolated string still sends `BatchSize` as a SQL parameter, not as raw text.
-
-When a publish fails, the publisher never gives up on the row. It records the error and schedules the next attempt with exponential backoff: 2 seconds, then 4, then 8, up to a cap of five minutes (`MaxBackoff`). Then it stops the batch, because the most common cause of a failure is the broker being down, and sending the next rows would fail too.
-
-An earlier version of this code skipped rows after five failed attempts. I tested it by taking the broker down for eight seconds. Every pending row hit five attempts, and when the broker came back, none of them were ever sent. With backoff instead of a cap, the same outage ended with all three orders invoiced.
-
-Now look at the order of operations. The publisher sends the message, marks the row as processed, and then commits. If the app dies after sending but before the commit, the row is still unprocessed, and the next run sends it again. So the outbox does not give you exactly-once delivery. It gives you **at-least-once** delivery. You never lose a message, but some messages arrive twice.
-
-That is why the consumer side needs an inbox.
-
-## The inbox: make consumers safe to run twice
-
-Brokers create duplicates too. RabbitMQ, Azure Service Bus and Kafka all redeliver a message when an acknowledgment gets lost. Your consumer has to expect any message to arrive more than once.
-
-The inbox is a table that records which messages each consumer has already handled. Its primary key combines the message ID and the consumer name:
-
-```csharp
-b.Entity<InboxMessage>().HasKey(x => new { x.MessageId, x.Consumer });
-```
-
-The consumer claims the message first, and does the real work only if the claim succeeds:
-
-```csharp
-private async Task HandleAsync(Envelope envelope, CancellationToken ct)
-{
-    await using var scope = scopes.CreateAsyncScope();
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await using var tx = await db.Database.BeginTransactionAsync(ct);
-
-    var claimed = await db.Database.ExecuteSqlAsync($"""
-        INSERT INTO inbox_messages (message_id, consumer, processed_at)
-        VALUES ({envelope.MessageId}, {Name}, {DateTime.UtcNow})
-        ON CONFLICT DO NOTHING
-        """, ct);
-
-    if (claimed == 0)
-    {
-        logger.LogWarning("Duplicate {MessageId} ignored", envelope.MessageId);
-        return;
-    }
-
-    var placed = JsonSerializer.Deserialize<OrderPlaced>(envelope.Payload)!;
-    db.Invoices.Add(new Invoice { Id = Guid.CreateVersion7(), OrderId = placed.OrderId, Amount = placed.Total });
-
-    await db.SaveChangesAsync(ct);
-    await tx.CommitAsync(ct);
-}
-```
-
-When the message was already handled, `ON CONFLICT DO NOTHING` affects 0 rows. You get no exception to catch, and no race between a "check" query and an "insert" query. The inbox row and the invoice commit in the same transaction, so you can never have one without the other. If saving the invoice fails, the claim rolls back with it, and the broker's next redelivery runs the whole handler again.
-
-The consumer name in the key lets several services handle the same event. If an email service also listens for `OrderPlaced`, it writes its own inbox row and sends its email independently of the invoice consumer.
-
-## I ran it to make sure
-
-I built this as a small .NET 10 app with EF Core 10, Npgsql and PostgreSQL 17, then broke it on purpose. I placed three orders and got three invoices. Then I reset one outbox row so the publisher would send that message a second time, which is what a broker redelivery looks like to the consumer.
-
-The logs:
 
 ```text
-Published 3 outbox message(s)
-Invoiced order 01a150f1-27a0-78da-a99f-b7a9aca4b49e
-Invoiced order 01a150f1-27db-75fc-9566-55c6a6a1d719
-Invoiced order 01a150f1-27e3-752b-85c6-9e538ffb5c65
-Duplicate 01a150f1-27b0-7b50-920b-9cd2aa313018 ignored
-Published 1 outbox message(s)
+23505: duplicate key value violates unique constraint "PK_Invoices"
+Test Run Failed.
+ orders | invoices | receipts | pending
+--------+----------+----------+---------
+      1 |        1 |        0 |       1
 ```
 
-The duplicate line prints before the publish line because the publisher logs only after its transaction commits, and by then the consumer has already seen the message.
+Remember that message from accounts? They’re looking at the invoice. I’m looking at the duplicate key error. We’re both right.
 
-The invoice count stayed at three. No order was invoiced twice.
+Look at the last column. **That message is still pending.** If I restart the worker ten more times, it will pick up the same row ten more times and try to create an invoice that already exists.
 
-## Before you ship it
+The primary key did its job. I still need to tell the publisher, “I’ve already handled this one. You can move on.”
 
-The code above covers the pattern itself. A production service needs a few more pieces:
+## How do I know invoicing finished the job?
 
-- **Clean up old rows.** Processed rows pile up fast. A daily job that runs `DELETE FROM outbox_messages WHERE processed_at < now() - interval '7 days'` is enough. Do the same for the inbox, but keep those rows longer than your broker's redelivery window.
-- **Alert on the backlog.** Track the age of the oldest unsent message. If it keeps growing, your publisher is stuck or your broker is down.
-- **Watch for poison messages.** A row that keeps failing is retried every five minutes forever. Alert when `attempts` goes above a threshold, so someone looks at the message instead of letting it retry unnoticed.
-- **Know your ordering.** `ORDER BY occurred_at` gives you rough ordering, but not strict ordering once several publishers run at once. If you need strict ordering per order or per customer, publish with a partition key, or make the consumer handle events that arrive out of order.
-- **Decide how much latency you can accept.** A one-second polling timer is fine for most work. If you need faster delivery, PostgreSQL `LISTEN/NOTIFY` can wake the publisher as soon as a row is inserted.
-- **Use migrations.** My sample calls `EnsureCreated` to keep it short. A real service should not.
+I keep a receipt in the **inbox**. Here’s how I’ve defined the two keys in `OnModelCreating`.
 
-## Should you build this yourself?
+```csharp
+model.Entity<Invoice>().HasKey(x => x.OrderId);
+model.Entity<InboxMessage>()
+    .HasKey(x => new { x.MessageId, x.Consumer });
+```
 
-You do not have to. MassTransit has a transactional outbox and inbox for EF Core, and Wolverine and NServiceBus both ship a durable outbox for PostgreSQL. If you already use one of them, turn on its outbox. Check the license before you add MassTransit to a new project, because newer versions moved to a commercial license.
+Why include the consumer?
 
-I would still build it by hand once, the way we did here. The whole sample, endpoints included, is about 250 lines. After you have watched `SKIP LOCKED` and `ON CONFLICT DO NOTHING` do the work, you know which tables to query when a library's outbox stops sending.
+Imagine invoicing and shipping both receive `OrderPlaced` and share this inbox. Invoicing gets there first. If I keep only the message ID, shipping will find it and skip the order. You’ll have an invoice and nothing will leave the warehouse.
 
-In short, save the event in the same transaction as the data, expect the publisher to send it more than once, and have every consumer check its inbox before doing any work. That stops both lost events and events processed twice.
+So the question I want to ask is, “Has **invoicing** handled this message?”
 
----
+## Let’s change one method
 
-I publish one practical .NET post like this every week, with working code and the bugs I hit while testing it. If you want the next one in your inbox, [join the newsletter](#newsletter).
+In `Program.cs`, find `InvoiceConsumer.HandleAsync`. The starter adds an invoice and calls `SaveChangesAsync`. Keep those two lines.
+
+Just above them, open a transaction.
+
+```csharp
+await using var tx = await db.Database.BeginTransactionAsync(ct);
+const string consumer = "invoicing";
+```
+
+If I save the receipt on its own and the process stops before I save the invoice, the next delivery will see the receipt and skip the work. That’s worse. Now I’m missing an invoice.
+
+I want both writes to succeed together. Inside that transaction, I try to insert the receipt.
+
+```csharp
+var claimed = await db.Database.ExecuteSqlInterpolatedAsync($"""
+    INSERT INTO "Inbox" ("MessageId", "Consumer")
+    VALUES ({messageId}, {consumer})
+    ON CONFLICT ("MessageId", "Consumer") DO NOTHING
+    """, ct);
+```
+
+I could query the inbox first, but two workers can both check at the same time and find nothing. Here, PostgreSQL uses the key to decide which insert succeeds. [`ON CONFLICT DO NOTHING`](https://www.postgresql.org/docs/current/sql-insert.html) lets the other call finish without a duplicate key exception.
+
+Now I can use the number of rows the command inserted.
+
+```csharp
+if (claimed == 0) return;
+
+db.Invoices.Add(new Invoice(message.OrderId, message.Total));
+await db.SaveChangesAsync(ct);
+await tx.CommitAsync(ct);
+```
+
+On the first delivery, `claimed` is one. I save the invoice and commit the transaction.
+
+On the retry, `claimed` is zero. I return before I touch the invoices. This time the publisher gets past `deliver` and saves the timestamp.
+
+## Run the same test again
+
+If you made the edit yourself, just run `./run-local.sh`. If you want to use my finished version, run both lines.
+
+```bash
+cp stages/implemented/Program.cs src/OutboxInboxLab/Program.cs
+./run-local.sh
+```
+
+Here’s the output from my run. Your IDs will be different.
+
+```text
+delivery=36f27b36-21e7-4614-b724-4f4b736e766d
+delivery=36f27b36-21e7-4614-b724-4f4b736e766d
+invoice_count=1
+invoice_total=42.50
+Test Run Successful.
+ orders | invoices | receipts | pending
+--------+----------+----------+---------
+      1 |        1 |        1 |       0
+```
+
+Compare the two IDs. They’re identical. I haven’t removed the crash or changed the test.
+
+I had one invoice when the test failed. I still have one invoice now. Look at the last two columns. Invoicing has a receipt, and the publisher has nothing left to retry. Remember, this run started with a fresh database. The new code handled the very first delivery too.
+
+## Did we really need that transaction?
+
+Let’s find out. Add one line between the save and the commit in `HandleAsync`.
+
+```csharp
+await db.SaveChangesAsync(ct);
+throw new IOException("Before commit");
+await tx.CommitAsync(ct);
+```
+
+Run `./run-local.sh once`. At this point I’ve already sent both inserts to PostgreSQL. How many invoices and receipts do you expect to find?
+
+```text
+Test Run Failed.
+ orders | invoices | receipts | pending
+--------+----------+----------+---------
+      1 |        0 |        0 |       1
+```
+
+Zero of each. We left the method without committing, so the transaction rolled back. The order is still there because we saved it in a separate transaction.
+
+Remove the temporary `throw` and run `./run-local.sh` again. You should be back to one invoice, one receipt and zero pending messages.
+
+## What changes with a real broker?
+
+In this example, I can see both sides in one test. With RabbitMQ, the publisher waits for the broker to confirm the send. The consumer acknowledges the delivery after it commits its work. [Those are two separate confirmations](https://www.rabbitmq.com/docs/confirms). If the acknowledgement gets lost, the message can come back.
+
+Also, if you charge a customer through a payment provider, rolling back PostgreSQL won’t put the money back in their account. You’ll need a stable idempotency key for that charge.
+
+## What if the same order has two message IDs?
+
+Imagine you run the warehouse. Two messages come in for order `1842`.
+
+```text
+Order 1842    Message 71a9…
+Order 1842    Message b034…
+```
+
+Would you send the customer one package or two? Our inbox would let both messages through. If the rule is one shipment per order, we need a way to enforce that rule in shipping too. I’ll leave that one with you.
+
+## So, can accounts send the invoice?
+
+Yes. That’s the right invoice. Go ahead and send it.
+
+And that message from Monday morning? I still have to deal with it. The old code created the invoice without a receipt. I tried running the new consumer against that exact situation and got the same duplicate key error. I need to match the pending message to the order and verify the existing invoice before I mark that delivery as handled.
+
+Here’s what changes for the next order. If the worker stops before the commit, it can create the invoice on the next attempt. If it stops just after the commit, the receipt tells it the work is done.
+
+Try this with a job in your own application. Stop it just after it saves its work, then give it the same message again. **Can it finish the retry and move on?**
+
+With the fix in place from the first delivery, that’s exactly what happened in our $42.50 test. One invoice, nothing left pending, and nobody had to fix the data by hand.
