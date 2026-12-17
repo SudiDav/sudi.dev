@@ -52,7 +52,7 @@ vi.mock('@/components/tech-badge', () => ({
   TechBadge: ({ label }: { label: string }) => createElement('span', null, label),
 }))
 
-import FrenchBlogPage, { metadata } from './page'
+import FrenchBlogPage, { generateMetadata } from './page'
 import { tagLabel } from '../../(english)/blog/views'
 import { getPublishedPosts } from '@/lib/content'
 
@@ -97,7 +97,8 @@ describe('French blog index', () => {
     expect(tagLabel('Performance', 'en')).toBe('Performance')
   })
 
-  it('sets a canonical French URL and reciprocal language alternates', () => {
+  it('sets a canonical French URL and reciprocal language alternates', async () => {
+    const metadata = await generateMetadata()
     expect(metadata.alternates).toMatchObject({
       canonical: '/fr/blog',
       languages: { en: '/blog', fr: '/fr/blog' },

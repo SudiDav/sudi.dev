@@ -1,0 +1,71 @@
+name: IndexNow
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  submit:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production' &&
+      github.event.deployment.creator.login == 'vercel[bot]' &&
+      github.event.deployment_status.creator.login == 'vercel[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Find the previous successful production release
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOYMENT_ID: ${{ github.event.deployment.id }}
+        run: |
+          set -euo pipefail
+          deployments="repos/$GITHUB_REPOSITORY/deployments"
+          releases=$(gh api "$deployments?environment=Production&per_page=100" \
+            --jq '.[] | select(.creator.login == "vercel[bot]") | [.id, .sha] | @tsv')
+          current=false
+          while read -r id sha; do
+            if [[ "$id" == "$DEPLOYMENT_ID" ]]; then
+              current=true
+              continue
+            fi
+            success=$(gh api "$deployments/$id/statuses" \
+              --jq 'any(.[]; .state == "success" and .creator.login == "vercel[bot]")')
+            if [[ "$success" != true ]]; then continue; fi
+            if [[ "$current" == false ]]; then
+              echo 'A newer production release is already live.'
+              exit 0
+            fi
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+            exit 0
+          done <<< "$releases"
+          echo 'No prior successful production release found.' >&2
+          exit 1
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.previous.outputs.sha != ''
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        if: steps.previous.outputs.sha != ''
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.previous.outputs.sha != ''
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Notify IndexNow of public changes
+        if: steps.previous.outputs.sha != ''
+        env:
+          PREVIOUS_SHA: ${{ steps.previous.outputs.sha }}
+          CURRENT_SHA: ${{ github.event.deployment.sha }}
+        run: |
+          pnpm install --prod --frozen-lockfile --ignore-scripts
+          node scripts/indexnow.mjs "$PREVIOUS_SHA" "$CURRENT_SHA" --submit

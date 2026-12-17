@@ -1,20 +1,70 @@
 import type { Metadata } from 'next'
-import { SITE_URL, type SiteSettings } from './site'
+import { languageAlternates, localePath, type SiteLocale } from './locale'
+import { getSettings, SITE_URL, type SiteSettings } from './site'
 
-export const SEO_IMAGE_PATH = '/opengraph-image'
-
-/** Build the shared identity metadata used by the public site layout. */
-export function buildSiteMetadata(settings: SiteSettings): Metadata {
-  const { displayName } = settings
-  const { title, description } = settings.seo
+/** Next replaces the entire social object when a page overrides the layout. */
+function pageMetadata(
+  settings: SiteSettings,
+  locale: SiteLocale,
+  path: string,
+  title: string,
+  description: string,
+): Metadata {
+  const { displayName, social } = settings
+  const canonical = localePath(locale, path)
+  const cardTitle = path === '/' ? title : `${title} | ${displayName}`
+  const image = {
+    url: `/images/social/sudi-${locale}.jpg`,
+    width: 1200,
+    height: 630,
+    type: 'image/jpeg',
+    alt: locale === 'fr'
+      ? 'Portrait de Sudi M. David — Ingénieur logiciel, DevOps et cloud à Lubumbashi, RDC'
+      : 'Portrait of Sudi M. David — Software Engineer, DevOps & Cloud in Lubumbashi, DRC',
+  }
 
   return {
+    title,
+    description,
+    alternates: { canonical, languages: languageAlternates(path) },
+    openGraph: {
+      type: 'website',
+      locale: locale === 'fr' ? 'fr_CD' : 'en_US',
+      alternateLocale: locale === 'fr' ? 'en_US' : 'fr_CD',
+      url: canonical,
+      siteName: displayName,
+      title: cardTitle,
+      description,
+      images: [image],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: cardTitle,
+      description,
+      creator: social.twitter.startsWith('@') ? social.twitter : `@${social.twitter}`,
+      images: [image],
+    },
+  }
+}
+
+export async function sectionMetadata(
+  locale: SiteLocale,
+  path: string,
+  title: string,
+  description: string,
+): Promise<Metadata> {
+  return pageMetadata(await getSettings(), locale, path, title, description)
+}
+
+export function buildSiteMetadata(settings: SiteSettings, locale: SiteLocale = 'en'): Metadata {
+  const { displayName, seo } = settings
+  return {
+    ...pageMetadata(settings, locale, '/', seo.title, seo.description),
     metadataBase: new URL(SITE_URL),
     title: {
-      default: title,
+      default: seo.title,
       template: `%s | ${displayName}`,
     },
-    description,
     keywords: [
       'Sudi M. David',
       'Sudi David',
@@ -26,32 +76,6 @@ export function buildSiteMetadata(settings: SiteSettings): Metadata {
     ],
     authors: [{ name: displayName, url: SITE_URL }],
     creator: displayName,
-    alternates: { canonical: '/' },
-    openGraph: {
-      type: 'website',
-      locale: 'en_US',
-      url: '/',
-      siteName: displayName,
-      title,
-      description,
-      images: [
-        {
-          url: SEO_IMAGE_PATH,
-          width: 1200,
-          height: 630,
-          alt: `${displayName} — ${title.replace(`${displayName} — `, '')}`,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      creator: settings.social.twitter.startsWith('@')
-        ? settings.social.twitter
-        : `@${settings.social.twitter}`,
-      images: [SEO_IMAGE_PATH],
-    },
     robots: {
       index: true,
       follow: true,

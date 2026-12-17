@@ -4,13 +4,15 @@ import { PageIntro } from '@/components/page-intro'
 import { PAGE_GUTTER } from '@/components/layout'
 import { getSettings } from '@/lib/site'
 import type { SiteLocale } from '@/lib/locale'
-import { localizedMetadata } from '@/lib/locale'
+import { sectionMetadata } from '@/lib/seo'
 import './privacy-room.css'
 
 const DESCRIPTION = 'What this site collects, what it does not, and how to have it removed.'
 const DESCRIPTION_FR = 'Ce que ce site collecte, ce qu’il ne collecte pas et comment demander la suppression de vos données.'
 
-export const metadata = localizedMetadata('en', '/privacy', 'Privacy | Sudi M. David', DESCRIPTION)
+export function generateMetadata() {
+  return sectionMetadata('en', '/privacy', 'Privacy', DESCRIPTION)
+}
 
 /**
  * Written against what the site actually does rather than from a template.

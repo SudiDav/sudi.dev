@@ -1,11 +1,11 @@
-import type { Metadata } from 'next'
-import { localizedMetadata } from '@/lib/locale'
+import { sectionMetadata } from '@/lib/seo'
 import { BlogIndexView } from './views'
 
-const title = 'Blog | Sudi M. David'
 const description = 'Thoughts on software engineering, developer tooling, and building for the web.'
 
-export const metadata: Metadata = localizedMetadata('en', '/blog', title, description)
+export function generateMetadata() {
+  return sectionMetadata('en', '/blog', 'Blog', description)
+}
 
 export default function BlogPage({
   searchParams,

@@ -5,19 +5,22 @@ import { CareerStepper } from '@/components/career-stepper/career-stepper'
 import { OutboundLink } from '@/components/outbound-link'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { localePath, localizedMetadata, type SiteLocale } from '@/lib/locale'
+import { localePath, type SiteLocale } from '@/lib/locale'
+import { sectionMetadata } from '@/lib/seo'
 import { getSettings, socialUrl } from '@/lib/site'
 import { AboutHero } from './about-hero'
 import { career } from './career'
 import '../ink-page.css'
 import './profile.css'
 
-export const metadata = localizedMetadata(
-  'en',
-  '/about',
-  'About',
-  'Sudi M. David explores the systems behind everyday life through software, philosophy, writing and 3D design from Lubumbashi.',
-)
+export function generateMetadata() {
+  return sectionMetadata(
+    'en',
+    '/about',
+    'About',
+    'Sudi M. David explores the systems behind everyday life through software, philosophy, writing and 3D design from Lubumbashi.',
+  )
+}
 
 const SKILLS = [
   { Icon: Code2, en: 'Languages', fr: 'Langages', items: ['C#', 'TypeScript', 'JavaScript', 'SQL'] },
