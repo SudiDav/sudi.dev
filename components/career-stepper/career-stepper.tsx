@@ -1,16 +1,17 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useRef } from 'react'
 import './career-stepper.css'
 
-export type CareerStep = { role: string; period: string; company: string; description: string }
+export type CareerStep = { role: string; period: string; company: string; description: string; logo?: string }
 
 /**
  * The About page's career, newest first, as a stepper: the current role is
  * marked "Now", and as the reader scrolls back through the years the line fills
  * and each role's dot lights up when the reading line reaches it.
  */
-export function CareerStepper({ steps }: { steps: CareerStep[] }) {
+export function CareerStepper({ steps, nowLabel = 'Now' }: { steps: CareerStep[]; nowLabel?: string }) {
   const listRef = useRef<HTMLOListElement>(null)
 
   useEffect(() => {
@@ -53,12 +54,16 @@ export function CareerStepper({ steps }: { steps: CareerStep[] }) {
     <ol ref={listRef} className="career-stepper">
       {steps.map((step, index) => (
         <li key={`${step.company}-${step.period}`} className="career-stepper-step" data-reached={index === 0 ? '' : undefined}>
-          <span className="career-stepper-dot" aria-hidden="true" />
+          <span className="career-stepper-dot" aria-hidden="true">
+            {step.logo ? (
+              <Image className="career-stepper-logo" src={step.logo} alt="" width={32} height={32} unoptimized />
+            ) : null}
+          </span>
           <div className="career-stepper-body">
             <div className="career-stepper-heading">
               <h3>
                 {step.role}
-                {index === 0 && <span className="career-stepper-now">Now</span>}
+                {index === 0 && <span className="career-stepper-now">{nowLabel}</span>}
               </h3>
               <span className="career-stepper-period">{step.period}</span>
             </div>

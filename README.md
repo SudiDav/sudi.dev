@@ -91,6 +91,31 @@ the title, year, summary, category, technologies, cover image, and optional
 live/source links. Project detail content is kept in the MDX body so it can be
 expanded into case studies as the portfolio grows.
 
+### Project calls
+
+The homepage lets visitors propose a 30-minute call in their local time.
+The form posts their reply address, proposed time, time zone and optional note
+to `/api/call-requests`. Resend delivers the request to `CONTACT_EMAIL` (falling
+back to `ADMIN_EMAIL`) using `RESEND_API_KEY` and the verified `EMAIL_FROM`.
+The same email includes an `invite.ics` meeting request. The owner is the
+attendee and can accept or decline in a compatible calendar. The visitor is
+the organizer and receives the calendar response. The site sends no separate
+email to the visitor and does not automatically confirm the call. The visitor
+sees a receipt after Resend accepts the message. Opening the form checks
+whether delivery is configured. A preview without mail credentials shows the
+public contact address before collecting personal details. Use a local
+provider stub to test sending without delivering real messages.
+
+To enable automatic bookings, connect a calendar to [Tymeslot](https://tymeslot.app/docs),
+set your availability and create a free 30-minute meeting. Put the public meeting
+link in both `bookingUrls.en` and `bookingUrls.fr` in `content/site.json`. Use the
+format `https://tymeslot.app/<username>/<meeting-slug>`. The site selects the
+language and keeps a direct email link. Never put calendar credentials in this file.
+
+Before publishing, open both links signed out and verify the duration, time
+zone and availability against the connected calendar. Removing a link restores
+email requests for that language.
+
 ### Admin publishing
 
 The admin is available at `/admin` after GitHub authentication. In development,

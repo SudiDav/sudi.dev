@@ -1,0 +1,279 @@
+---
+title: Outbox et Inbox avec .NET 10
+excerpt: La facture est là. Alors pourquoi la même commande revient-elle en erreur à chaque redémarrage du worker ? Reproduisons la panne avec .NET 10.
+breadcrumb: outbox-inbox
+date: '2026-10-19'
+readingTime: 9 min de lecture
+category: .NET
+cover: /images/blog/banners/outbox-and-inbox-pattern-dotnet-ef-core-postgres.fr.jpg
+featured: false
+status: Published
+tags:
+  - .NET
+  - EF Core
+  - PostgreSQL
+  - Distributed Systems
+  - Messaging
+---
+
+Imaginez un peu. C’est lundi matin. J’ouvre mon ordinateur et je trouve un message de la comptabilité.
+
+> Sudi, pourquoi cette commande revient toujours en erreur ? J’ai pourtant la facture sous les yeux.
+
+Je demande le numéro de la commande. Je vérifie dans la base de données et, effectivement, la facture de **42,50 $** est là. Le montant correspond bien à celui de la commande. Je relance le worker et devinez quelle commande revient en erreur ?
+
+Exactement la même.
+
+Alors, qu’est-ce que je réponds à la comptabilité ? « Allez-y, envoyez la facture au client » ? Et quand le worker va redémarrer, qu’est-ce qui va se passer ?
+
+En fait, le worker s’est arrêté juste après l’enregistrement de la facture. Il n’a pas eu le temps d’indiquer que le message avait été envoyé. Au redémarrage, il a repris le même message et a essayé de créer une deuxième fois la même facture.
+
+Moi, je veux qu’il réessaie. À quelques millisecondes près, la panne aurait pu se produire avant l’enregistrement de la facture. Et là, le client l’attendrait toujours. **Comment faire pour que le worker puisse réessayer sans risque ?**
+
+Je vais me servir de l’**Outbox** pour garder la trace des messages à envoyer et de l’**Inbox** pour savoir ce que le service de facturation a déjà traité. On va d’abord reproduire la panne, puis modifier une seule méthode pour voir si le worker peut enfin passer à la suite.
+
+## Suivez-moi dans VS Code
+
+J’ai filmé [tout l’exercice dans VS Code](https://www.youtube.com/watch?v=vCe6Tusd7ZM) en anglais. À [0:44](https://www.youtube.com/watch?v=vCe6Tusd7ZM&t=44s), je vous montre comment le projet est organisé. À [3:13](https://www.youtube.com/watch?v=vCe6Tusd7ZM&t=193s), on provoque la panne ensemble.
+
+J’ai mis [le code source sur le compte GitHub de TryKatch](https://github.com/TryKatch/outbox-inbox). Vous pouvez aussi [télécharger le projet au format ZIP](/downloads/outbox-inbox-lab.zip). Il vous faut le SDK .NET 10 et les outils du serveur PostgreSQL sous macOS ou Linux.
+
+Ouvrez le projet dans VS Code et dépliez ces trois dossiers dans l’explorateur à gauche.
+
+- Dans `src`, ouvrez [Program.cs](https://github.com/TryKatch/outbox-inbox/blob/main/src/OutboxInboxLab/Program.cs). Vous y trouverez le publisher et le consommateur qui crée la facture. On va modifier uniquement le consommateur.
+- Dans `tests`, ouvrez [OutboxFlowTests.cs](https://github.com/TryKatch/outbox-inbox/blob/main/tests/OutboxInboxLab.Tests/OutboxFlowTests.cs). C’est ici que je crée la commande de 42,50 $, que je provoque la panne et que je relance le worker.
+- Dans `stages`, vous trouverez [le code de départ](https://github.com/TryKatch/outbox-inbox/tree/main/stages/starter) et [la solution complète](https://github.com/TryKatch/outbox-inbox/blob/main/stages/implemented/Program.cs). Gardez-les pour comparer. Le dossier `src` contient déjà le code de départ.
+
+## Commençons par une seule livraison
+
+Ouvrez un terminal dans le dossier qui contient `run-local.sh`, puis lancez cette commande.
+
+```bash
+./run-local.sh once
+```
+
+Si votre outil de décompression n’a pas conservé le droit d’exécution, utilisez `sh run-local.sh once`.
+
+```text
+Test Run Successful.
+ orders | invoices | receipts | pending
+--------+----------+----------+---------
+      1 |        1 |        0 |       0
+```
+
+Une commande, une facture. Le publisher n’a plus rien à envoyer. Nous n’avons pas encore utilisé l’Inbox, d’où le zéro dans la colonne `receipts`.
+
+À chaque exécution, le script démarre une nouvelle base PostgreSQL. Les deux livraisons que nous allons tester ont lieu **au cours de la même exécution**.
+
+## Que se passe-t-il si j’enregistre la commande puis que l’application s’arrête ?
+
+Ouvrez `tests/OutboxInboxLab.Tests/OutboxFlowTests.cs`. Vous y trouverez deux identifiants.
+
+```csharp
+var order = new Order(Guid.NewGuid(), 42.50m);
+var id = Guid.NewGuid();
+```
+
+Le premier identifie votre commande. Le second identifie le message que je vais envoyer à son sujet.
+
+Imaginons que j’enregistre votre commande, puis que l’application s’arrête avant que je prévienne le service de facturation. Quand l’application redémarre, où retrouver le message que je devais envoyer ?
+
+C’est là qu’intervient l’**Outbox**. J’y enregistre le message en même temps que la commande.
+
+```csharp
+db.Orders.Add(order);
+var placed = new OrderPlaced(order.Id, order.Total);
+db.Outbox.Add(new OutboxMessage
+{
+    Id = id,
+    Payload = JsonSerializer.Serialize(placed)
+});
+await db.SaveChangesAsync();
+```
+
+Regardez où j’appelle `SaveChangesAsync`. Avec PostgreSQL, [EF Core valide les deux insertions ensemble](https://learn.microsoft.com/en-us/ef/core/saving/transactions). Si l’application s’arrête juste après cet appel, je peux toujours retrouver le message dans l’Outbox.
+
+## Les trois lignes que je veux vous montrer
+
+Dans `src/OutboxInboxLab/Program.cs`, ouvrez `OutboxPublisher`. Il récupère les lignes dont `ProcessedAt` est encore nul. Regardez ce qu’il fait pour chaque message.
+
+```csharp
+await deliver(item.Id, payload, ct);
+item.ProcessedAt = DateTimeOffset.UtcNow;
+await db.SaveChangesAsync(ct);
+```
+
+Au premier appel, le service de facturation peut déjà enregistrer la facture. Pourtant, tant que la dernière ligne n’a pas été exécutée, le message reste en attente dans l’Outbox.
+
+C’est précisément entre les deux que je vais provoquer la panne.
+
+Dans le test, une fonction locale appelée `Deliver` joue le rôle du broker. Elle ouvre un contexte de base de données distinct pour la facturation. Dès que le consommateur a terminé, je déclenche une exception lors de la première livraison.
+
+```csharp
+await new InvoiceConsumer(db).HandleAsync(key, data, ct);
+
+if (!once && deliveries.Count == 1)
+    throw new IOException("Crash before marking sent");
+```
+
+La facture est déjà dans PostgreSQL. Le publisher n’a pas le temps de mettre à jour `ProcessedAt`.
+
+Le test attend cette exception, puis relance le publisher avec un nouveau contexte.
+
+```csharp
+await Assert.ThrowsAsync<IOException>(Publish);
+await Publish();
+```
+
+Revenons au terminal. Cette fois, enlevez `once`.
+
+```bash
+./run-local.sh
+```
+
+```text
+23505: duplicate key value violates unique constraint "PK_Invoices"
+Test Run Failed.
+ orders | invoices | receipts | pending
+--------+----------+----------+---------
+      1 |        1 |        0 |       1
+```
+
+Vous vous souvenez du message de la comptabilité ? De leur côté, ils voient la facture. De mon côté, je vois une erreur de clé dupliquée. On a tous raison.
+
+Regardez la dernière colonne. **Ce message est toujours en attente.** Si je redémarre le worker dix fois de plus, il récupérera la même ligne dix fois et tentera de créer une facture qui existe déjà.
+
+La clé primaire a fait son travail. Il reste à dire au publisher que j’ai déjà traité ce message et qu’il peut passer au suivant.
+
+## Comment savoir si la facturation est terminée ?
+
+Je conserve un reçu dans l’**Inbox**. Voici comment j’ai défini les deux clés dans `OnModelCreating`.
+
+```csharp
+model.Entity<Invoice>().HasKey(x => x.OrderId);
+model.Entity<InboxMessage>()
+    .HasKey(x => new { x.MessageId, x.Consumer });
+```
+
+Pourquoi inclure le consommateur ?
+
+Imaginez que les services de facturation et d’expédition reçoivent tous deux `OrderPlaced` et partagent cette Inbox. Le service de facturation arrive en premier. Si je ne garde que l’identifiant du message, le service d’expédition le trouvera et ignorera la commande. Vous aurez une facture, mais rien ne partira de l’entrepôt.
+
+La question, c’est donc de savoir si **le service de facturation** a déjà traité ce message.
+
+## Modifions une seule méthode
+
+Dans `Program.cs`, trouvez `InvoiceConsumer.HandleAsync`. Le code de départ ajoute une facture et appelle `SaveChangesAsync`. Gardez ces deux lignes.
+
+Juste au-dessus, démarrez une transaction.
+
+```csharp
+await using var tx = await db.Database.BeginTransactionAsync(ct);
+const string consumer = "invoicing";
+```
+
+Supposons que j’enregistre le reçu et que le processus s’arrête juste avant de créer la facture. À la prochaine livraison, je vais retrouver le reçu et passer au message suivant. Et là, mon client n’aura jamais sa facture.
+
+Je veux que les deux écritures réussissent ensemble. Dans cette transaction, je tente d’insérer le reçu.
+
+```csharp
+var claimed = await db.Database.ExecuteSqlInterpolatedAsync($"""
+    INSERT INTO "Inbox" ("MessageId", "Consumer")
+    VALUES ({messageId}, {consumer})
+    ON CONFLICT ("MessageId", "Consumer") DO NOTHING
+    """, ct);
+```
+
+Je pourrais d’abord interroger l’Inbox, mais deux workers peuvent vérifier en même temps et ne rien trouver. Ici, PostgreSQL se sert de la clé pour décider quelle insertion réussit. [`ON CONFLICT DO NOTHING`](https://www.postgresql.org/docs/current/sql-insert.html) permet à l’autre appel de se terminer sans erreur de clé dupliquée.
+
+Je peux maintenant regarder combien de lignes la commande a insérées.
+
+```csharp
+if (claimed == 0) return;
+
+db.Invoices.Add(new Invoice(message.OrderId, message.Total));
+await db.SaveChangesAsync(ct);
+await tx.CommitAsync(ct);
+```
+
+À la première livraison, `claimed` vaut un. J’enregistre la facture et valide la transaction.
+
+À la nouvelle tentative, `claimed` vaut zéro. Je quitte la méthode avant de créer une facture. Cette fois, le publisher va au bout de `deliver` et enregistre l’horodatage.
+
+## Relançons le même test
+
+Si vous avez fait la modification vous-même, lancez simplement `./run-local.sh`. Pour utiliser ma version terminée, exécutez ces deux lignes.
+
+```bash
+cp stages/implemented/Program.cs src/OutboxInboxLab/Program.cs
+./run-local.sh
+```
+
+Voici le résultat de mon exécution. Vos identifiants seront différents.
+
+```text
+delivery=36f27b36-21e7-4614-b724-4f4b736e766d
+delivery=36f27b36-21e7-4614-b724-4f4b736e766d
+invoice_count=1
+invoice_total=42.50
+Test Run Successful.
+ orders | invoices | receipts | pending
+--------+----------+----------+---------
+      1 |        1 |        1 |       0
+```
+
+Regardez bien les deux identifiants. Ce sont les mêmes. Je n’ai rien changé au test et la panne se produit toujours.
+
+Quand le test échouait, j’avais une seule facture. Maintenant qu’il passe, j’en ai toujours une seule. Ce qui a changé, ce sont les deux dernières colonnes. Le service de facturation a enregistré un reçu et le publisher n’a plus de message en attente. Rappelez-vous, on est reparti d’une base vide. Le nouveau code a donc traité le message dès sa première livraison.
+
+## Avions-nous vraiment besoin de cette transaction ?
+
+Vérifions. Ajoutez une ligne entre l’enregistrement et la validation dans `HandleAsync`.
+
+```csharp
+await db.SaveChangesAsync(ct);
+throw new IOException("Before commit");
+await tx.CommitAsync(ct);
+```
+
+Lancez `./run-local.sh once`. À ce stade, j’ai déjà envoyé les deux insertions à PostgreSQL. À votre avis, combien de factures et de reçus trouverons-nous ?
+
+```text
+Test Run Failed.
+ orders | invoices | receipts | pending
+--------+----------+----------+---------
+      1 |        0 |        0 |       1
+```
+
+Zéro facture et zéro reçu. En quittant la méthode sans appeler `CommitAsync`, on a annulé les deux insertions. La commande est toujours là, car nous l’avons enregistrée dans une transaction distincte.
+
+Supprimez le `throw` temporaire et relancez `./run-local.sh`. Vous devriez retrouver une facture, un reçu et aucun message en attente.
+
+## Qu’est-ce qui change avec un vrai broker ?
+
+Dans cet exemple, je peux observer les deux côtés dans un même test. Avec RabbitMQ, le publisher attend que le broker confirme l’envoi. Le consommateur accuse réception après avoir validé son travail. [Ce sont deux confirmations distinctes](https://www.rabbitmq.com/docs/confirms). Si l’accusé de réception se perd, le message peut revenir.
+
+Et si vous avez déjà débité le client via un prestataire de paiement, annuler la transaction PostgreSQL ne lui rendra pas son argent. Il vous faudra une clé d’idempotence stable pour ce débit.
+
+## Deux messages pour une même commande ?
+
+Imaginez que vous êtes responsable de l’entrepôt. Deux messages arrivent pour la commande `1842`.
+
+```text
+Order 1842    Message 71a9…
+Order 1842    Message b034…
+```
+
+Vous envoyez un colis au client ou deux ? Notre Inbox laisserait passer les deux messages. Si on ne doit expédier qu’un seul colis par commande, il faudra aussi faire respecter cette règle du côté des expéditions. Je vous laisse y réfléchir.
+
+## Alors, on peut envoyer la facture ?
+
+Oui, c’est la bonne. Allez-y, envoyez-la au client.
+
+Et le message du lundi matin ? Il me reste à m’en occuper. L’ancien code a créé la facture sans enregistrer de reçu. J’ai reproduit ce cas avec le nouveau consommateur et j’ai retrouvé la même erreur de clé dupliquée. Je dois donc retrouver la commande qui correspond au message en attente et vérifier la facture existante avant de marquer le message comme traité.
+
+Pour la prochaine commande, les choses changent. Si le worker s’arrête avant la validation de la transaction, il pourra créer la facture à la prochaine tentative. S’il s’arrête juste après, le reçu lui indique que le travail est déjà fait.
+
+Faites l’essai dans votre application. Arrêtez un traitement juste après l’enregistrement des données, puis redonnez-lui le même message. **Est-ce qu’il arrive à terminer son travail et à passer à la suite ?**
+
+C’est ce qu’on vient de vérifier avec notre commande de 42,50 $ en appliquant la correction dès la première livraison du message. Une seule facture, aucun message en attente et personne n’a eu à corriger les données à la main.

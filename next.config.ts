@@ -46,7 +46,11 @@ const nextConfig = {
   },
 
   async redirects() {
-    return migratedPostRedirects()
+    return [
+      // Keep the former card URL usable in cached link previews.
+      { source: '/opengraph-image', destination: '/images/social/sudi-en.jpg', permanent: false },
+      ...migratedPostRedirects(),
+    ]
   },
 } satisfies NextConfig
 
