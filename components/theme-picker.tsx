@@ -20,7 +20,7 @@ export function ThemePicker() {
     <div
       role="radiogroup"
       aria-label="Colour theme"
-      className="flex w-fit items-center rounded-full border border-admin-border bg-admin-subtle p-1"
+      className="flex w-fit flex-wrap items-center rounded-[21px] border border-admin-border bg-admin-subtle p-1"
     >
       {OPTIONS.map(({ value, label, Icon }) => {
         const selected = preference === value

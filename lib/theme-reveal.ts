@@ -12,6 +12,20 @@ function growCircleFrom(button: HTMLElement) {
   )
 }
 
+function passOnClicksDuring(transition: ViewTransition) {
+  const root = document.documentElement
+  const passOn = (event: MouseEvent) => {
+    if (event.target !== root) return
+    transition.skipTransition()
+    transition.finished.then(() => {
+      document.elementFromPoint(event.clientX, event.clientY)?.dispatchEvent(new MouseEvent('click', event))
+    })
+  }
+
+  root.addEventListener('click', passOn)
+  transition.finished.finally(() => root.removeEventListener('click', passOn))
+}
+
 export function revealTheme(preference: ThemePreference, button: HTMLElement) {
   const root = document.documentElement
   const wasLight = root.classList.contains(LIGHT_CLASS)
@@ -26,5 +40,6 @@ export function revealTheme(preference: ThemePreference, button: HTMLElement) {
     if (root.classList.contains(LIGHT_CLASS) !== wasLight) growCircleFrom(button)
   }
   const ignoreSkippedAnimation = () => undefined
+  passOnClicksDuring(transition)
   transition.ready.then(revealIfChanged, ignoreSkippedAnimation)
 }
