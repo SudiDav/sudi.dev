@@ -115,7 +115,7 @@
       .journey-side { inset-inline: clamp(1rem, 5vw, 5rem); width: auto; }
       .journey-side--improve { bottom: 3.5vh; }
       .journey-side--build { top: 3.5vh; }
-      .journey-side h2 { font-size: 1.75rem; }
+      .journey-side h2 { font-size: clamp(1.5rem, 6.9vw, 1.75rem); }
       .journey-side ul { margin-top: 0.75rem; }
       .journey-side a { padding-block: 0.5rem; }
       .journey-side strong { font-size: 1.0625rem; }
