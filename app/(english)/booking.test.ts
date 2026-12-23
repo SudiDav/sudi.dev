@@ -18,7 +18,7 @@ describe('French project inquiry', () => {
     await stream.allReady
     const html = await new Response(stream).text()
 
-    const sceneStart = html.indexOf('class="portfolio-world"')
+    const sceneStart = html.indexOf('class="journey-picture"')
     expect(sceneStart).toBeGreaterThan(0)
     const intro = html.slice(0, sceneStart)
     expect(intro).toContain('href="https://cal.com/example/projet"')
