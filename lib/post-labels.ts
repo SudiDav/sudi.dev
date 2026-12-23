@@ -35,6 +35,10 @@ const TAG_LABELS: Record<string, string> = {
   SQLite: 'SQLite',
 }
 
+export function readingMinutes(readingTime: string): number {
+  return Number(readingTime.match(/\d+/)?.[0]) || 1
+}
+
 export const categoryLabel = (category: string, locale: SiteLocale) =>
   locale === 'fr' ? (FRENCH_CATEGORY_LABELS[category] ?? category) : category
 export const tagLabel = (tag: string, locale: SiteLocale) =>

@@ -28,7 +28,7 @@ export async function getPosts(): Promise<Post[]> {
       excerpt: data.excerpt,
       date: data.date,
       readingTime: data.readingTime,
-      category: data.category,
+      category: data.category ?? '',
       cover: data.cover,
       featured: Boolean(data.featured),
       featuredAt: typeof data.featuredAt === 'string' ? data.featuredAt : undefined,

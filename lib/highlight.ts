@@ -9,8 +9,6 @@ import yaml from 'shiki/langs/yaml.mjs'
 
 export type CodeToken = { content: string; color?: string }
 
-// Colours come from --code-* variables in globals.css, so code follows the
-// site palette and switches with the light and dark themes.
 const theme = createCssVariablesTheme({ name: 'site', variablePrefix: '--code-' })
 
 // The JavaScript regex engine keeps highlighting synchronous (no WASM to load),

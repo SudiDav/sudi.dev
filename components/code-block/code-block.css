@@ -36,4 +36,4 @@
 }
 .code-block code { font: inherit; }
 
-.code-block :focus-visible { outline: 2px solid #aac3ff; outline-offset: -3px; }
+figure.code-block :is(pre, button):focus-visible { outline: 2px solid #aac3ff; outline-offset: -3px; }

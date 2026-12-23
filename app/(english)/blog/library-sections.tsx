@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import type { Post } from '@/lib/content.types'
 import { localePath, type SiteLocale } from '@/lib/locale'
+import { readingMinutes } from '@/lib/post-labels'
 
 const LABELS = {
   en: {
@@ -70,7 +71,7 @@ export function BookSpines({ posts, locale }: { posts: Post[]; locale: SiteLocal
       data-subject={SPINE_COLOURS[post.category]}
       style={{
         '--spine-height': `${SPINE_HEIGHTS[index % SPINE_HEIGHTS.length]}%`,
-        '--spine-minutes': Number.parseInt(post.readingTime, 10) || 1,
+        '--spine-minutes': readingMinutes(post.readingTime),
       } as React.CSSProperties}
       title={post.title}
       tabIndex={-1}
