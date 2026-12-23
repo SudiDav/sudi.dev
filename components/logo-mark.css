@@ -10,12 +10,11 @@
   object-fit: contain;
 }
 
-/* Ink pages keep a navy header in both themes. */
 .logo-mark .logo-mark-light,
-.light .logo-mark:not(.ink-page *) .logo-mark-dark {
+.light .logo-mark:not(.ink-page:not(.sky-page) *) .logo-mark-dark {
   display: none;
 }
 
-.light .logo-mark:not(.ink-page *) .logo-mark-light {
+.light .logo-mark:not(.ink-page:not(.sky-page) *) .logo-mark-light {
   display: block;
 }

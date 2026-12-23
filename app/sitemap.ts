@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
-import { getPublishedPosts } from '@/lib/content'
-import { languageAlternates, localePath } from '@/lib/locale'
+import { getProjects, getPublishedPosts } from '@/lib/content'
+import type { Project } from '@/lib/content.types'
+import { languageAlternates, localePath, type SiteLocale } from '@/lib/locale'
 import { SITE_URL } from '@/lib/site'
 
 const CORE_PAGES = [
@@ -20,10 +21,27 @@ function absoluteLanguageAlternates(path: string) {
   )
 }
 
+function storyEntries(englishProjects: Project[], frenchProjects: Project[]): MetadataRoute.Sitemap {
+  const frenchSlugs = new Set(frenchProjects.map((project) => project.slug))
+  return englishProjects.flatMap(({ slug }) => {
+    const path = `/work/${slug}`
+    const paired = frenchSlugs.has(slug)
+    const locales: SiteLocale[] = paired ? ['en', 'fr'] : ['en']
+    return locales.map((locale) => ({
+      url: `${SITE_URL}${localePath(locale, path)}`,
+      changeFrequency: 'yearly' as const,
+      priority: 0.7,
+      ...(paired ? { alternates: { languages: absoluteLanguageAlternates(path) } } : {}),
+    }))
+  })
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [englishPosts, frenchPosts] = await Promise.all([
+  const [englishPosts, frenchPosts, englishProjects, frenchProjects] = await Promise.all([
     getPublishedPosts('en'),
     getPublishedPosts('fr'),
+    getProjects('en'),
+    getProjects('fr'),
   ])
   const frenchSlugs = new Set(frenchPosts.map((post) => post.slug))
 
@@ -54,5 +72,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     alternates: { languages: absoluteLanguageAlternates(`/blog/${post.slug}`) },
   }))
 
-  return [...englishCore, ...frenchCore, ...englishArticles, ...frenchArticles]
+  return [
+    ...englishCore,
+    ...frenchCore,
+    ...storyEntries(englishProjects, frenchProjects),
+    ...englishArticles,
+    ...frenchArticles,
+  ]
 }

@@ -219,6 +219,7 @@ export async function editProject(
     )
     revalidatePath('/admin/projects')
     revalidatePath('/work')
+    revalidatePath(`/work/${slug}`)
     revalidatePath('/')
     return { ok: true, publish }
   } catch (error) {

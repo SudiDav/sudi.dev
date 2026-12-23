@@ -85,7 +85,7 @@ export default async function AdminProjectsPage() {
                 )}
                 {project.slug ? (
                   <Link
-                    href={`/work#${project.slug}`}
+                    href={`/work/${project.slug}`}
                     aria-label={`View ${project.name} on the site`}
                     className="hover:text-admin-text"
                   >
