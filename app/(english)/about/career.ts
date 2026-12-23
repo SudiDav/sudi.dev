@@ -1,5 +1,13 @@
-import type { CareerStep } from '@/components/career-stepper/career-stepper'
 import type { SiteLocale } from '@/lib/locale'
+
+export type CareerStep = {
+  role: string
+  period: string
+  /** Company and place, separated by a middle dot. */
+  company: string
+  description: string
+  logo?: string
+}
 
 export const career: Record<SiteLocale, CareerStep[]> = {
   en: [

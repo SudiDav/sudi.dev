@@ -19,19 +19,17 @@ vi.mock('@/lib/site', () => ({
 vi.mock('@/components/site-header', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/site-footer', () => ({ SiteFooter: () => null }))
 vi.mock('@/components/location-badge', () => ({ LocationBadge: () => null }))
-vi.mock('@/components/career-stepper/career-stepper', () => ({ CareerStepper: () => null }))
 vi.mock('@/components/outbound-link', () => ({
   OutboundLink: ({ children }: { children: ReactNode }) => createElement('span', null, children),
 }))
 
 import AboutPage from './page'
 
-describe('portrait studio fallback', () => {
+describe('portrait fallback', () => {
   it('uses the configured avatar when no separate portrait is configured', async () => {
     const html = renderToStaticMarkup(await AboutPage())
 
-    expect(html).toContain('about-portrait-studio__opening')
     expect(html).toContain('%2Fimages%2Ffallback-avatar.png')
-    expect(html).not.toContain('data-portrait-relief')
+    expect(html).not.toContain('sudi-cutout')
   })
 })

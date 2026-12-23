@@ -51,6 +51,13 @@
 }
 .tension-balance-half--balance h2 { color: #355993; }
 
+.tension-balance--statement { min-height: clamp(22rem, 32vw, 32rem); }
+.tension-balance--statement .tension-balance-half p {
+  font-size: clamp(1.875rem, 3.5vw, 3.25rem);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
 .tension-balance-dot {
   position: absolute;
   width: clamp(1.75rem, 3vw, 2.75rem);

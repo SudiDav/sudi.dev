@@ -45,25 +45,27 @@ describe('about page professional profile', () => {
     expect(html.includes('id="contact"')).toBe(true)
     expect(html.includes('href="mailto:')).toBe(true)
     expect(html.includes(`>${history}</h2>`)).toBe(true)
-    expect(html.match(/class="career-stepper-step"/g)).toHaveLength(5)
+    expect(html.match(/class="career-place"/g)).toHaveLength(5)
   })
 
   it('renders the current Almafrica consultancy and corrected employment locations', async () => {
     const html = await renderPage()
 
     expect(html).toContain('Software Engineering Consultant &amp; Entrepreneur')
-    expect(html).toContain('Almafrica · Lubumbashi, DR Congo')
-    expect(html).toContain('IST Africa · Remote, Denmark')
+    expect(html).toContain('>Almafrica</p>')
+    expect(html).toContain('>Lubumbashi, DR Congo</p>')
+    expect(html).toContain('>IST Africa</p>')
+    expect(html).toContain('>Remote, Denmark</p>')
     expect(html).toContain('Cloud, DevOps &amp; Software Engineer')
-    expect(html).toContain('Altech Group · Goma, DR Congo (Hybrid)')
-    expect(html).not.toContain('Altech Group · Kigali (Hybrid)')
+    expect(html).toContain('>Altech Group</p>')
+    expect(html).toContain('>Goma, DR Congo (Hybrid)</p>')
+    expect(html).not.toContain('Kigali (Hybrid)')
   })
 
   it('includes Coolify and DigitalOcean in the infrastructure skills', async () => {
     const html = await renderPage()
 
-    expect(html).toContain('AWS · DigitalOcean')
-    expect(html).toContain('Cloudflare · Coolify')
+    expect(html).toContain('AWS, DigitalOcean, Cloudflare, Coolify')
   })
 
   it('offers the Congolese phone number as a callable contact link', async () => {
@@ -73,29 +75,20 @@ describe('about page professional profile', () => {
     expect(html).toContain('+243 817 334 881')
   })
 
-  it('shows the cut-out of the configured portrait inside the portrait studio frame', async () => {
+  it('shows the cut-out of the configured portrait in front of its orbits', async () => {
     const html = await renderPage()
 
-    expect(html).toContain('about-portrait-studio')
+    expect(html).toContain('class="about-portrait"')
     expect(html).toContain('%2Fimages%2Fsudi-cutout.webp')
   })
 
-  it('presents the configured portrait as a shallow, keyboard-operable relief', async () => {
-    const html = await renderPage()
-
-    expect(html).toContain('data-portrait-relief')
-    expect(html).toContain('Use arrow keys to change the portrait view')
-  })
-
-  it('localizes the About view and portrait controls in French', async () => {
+  it('localizes the About view in French', async () => {
     const html = await renderPage('fr')
 
     expect(html).toContain('À propos')
     expect(html).toContain('Mon parcours professionnel')
-    expect(html).toContain('Aujourd’hui')
-    expect(html).toContain('Utilisez les flèches pour changer la vue du portrait')
-    expect(html).toContain('Réinitialiser la vue du portrait')
-    expect(html).not.toContain('Where I’ve Worked')
-    expect(html).not.toContain('Use arrow keys to change the portrait view')
+    expect(html).toContain('Le paiement a réussi.')
+    expect(html).not.toContain('Where I’ve worked')
+    expect(html).not.toContain('The payment went through.')
   })
 })
