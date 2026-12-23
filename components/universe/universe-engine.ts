@@ -13,6 +13,8 @@ export type PlanetOnScreen = {
   x: number
   /** Distance from the top edge of the canvas, in pixels. */
   y: number
+  /** Radius of the planet, in pixels. */
+  radius: number
 }
 
 type Events = { onFrame: (planets: PlanetOnScreen[]) => void; onUnavailable: () => void }
@@ -196,10 +198,13 @@ export class UniverseEngine {
   }
 
   private locatePlanets(): PlanetOnScreen[] {
+    const { width, height } = this.size
     const place = new THREE.Vector3()
-    return this.model.planets.map(({ id, object }) => {
-      object.getWorldPosition(place).project(this.camera)
-      return { id, x: ((place.x + 1) / 2) * this.size.width, y: ((1 - place.y) / 2) * this.size.height }
+    const pixelsPerUnit = height / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))
+    return this.model.planets.map(({ id, object, radius }) => {
+      const distance = object.getWorldPosition(place).distanceTo(this.camera.position)
+      place.project(this.camera)
+      return { id, x: ((place.x + 1) / 2) * width, y: ((1 - place.y) / 2) * height, radius: (radius * pixelsPerUnit) / distance }
     })
   }
 

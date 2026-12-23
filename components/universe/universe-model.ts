@@ -4,7 +4,13 @@ import { LOGO_HEIGHT, PLANET_HEIGHT } from './camera-path'
 import { PLANETS, type PlanetId } from './planets'
 
 type Star = THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>
-type PlanetModel = { id: PlanetId; object: THREE.Object3D; skins: THREE.MeshStandardMaterial[] }
+type PlanetModel = {
+  id: PlanetId
+  object: THREE.Object3D
+  skins: THREE.MeshStandardMaterial[]
+  /** Radius in model units. */
+  radius: number
+}
 
 const STAR_TINTS = ['#DDE6F4', '#AFC2E3', '#849AC2', '#DAC2A6', '#C4A5BA', '#B4ADE0']
 /** Size of one star in each cloud, in model units. */
@@ -46,19 +52,25 @@ function lightStars(cloud: THREE.Points, size: number, dot: THREE.Texture): Star
   return cloud as Star
 }
 
-function placePlanet(id: PlanetId, [x, z]: [number, number], object: THREE.Object3D): PlanetModel {
+function giveOwnSkins(object: THREE.Object3D): THREE.MeshStandardMaterial[] {
   const skins: THREE.MeshStandardMaterial[] = []
-  object.position.set(x, PLANET_HEIGHT, z)
   object.traverse((part) => {
     if (!(part instanceof THREE.Mesh)) return
-    const original = part.material as THREE.MeshStandardMaterial
-    part.material = original.clone()
-    original.dispose()
-    part.material.roughness = 0.38
-    part.material.envMapIntensity = 0.45
+    part.material = (part.material as THREE.MeshStandardMaterial).clone()
     skins.push(part.material)
   })
-  return { id, object, skins }
+  return skins
+}
+
+function placePlanet(id: PlanetId, [x, z]: [number, number], object: THREE.Object3D): PlanetModel {
+  const skins = giveOwnSkins(object)
+  for (const skin of skins) {
+    skin.roughness = 0.38
+    skin.envMapIntensity = 0.45
+  }
+  object.position.set(x, PLANET_HEIGHT, z)
+  const radius = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3()).y / 2
+  return { id, object, skins, radius }
 }
 
 function haloBehind(logo: THREE.Object3D, dot: THREE.Texture): THREE.Sprite {
@@ -81,7 +93,7 @@ export function buildUniverse(cosmos: GLTF) {
   const pieces = {
     spin: part('YinYangSpin'),
     halves: [part('Yin'), part('Yang')],
-    seeds: [part('SeedYin'), part('SeedYang')],
+    seeds: [part('SeedYin'), part('SeedYang')].map((object) => ({ object, skins: giveOwnSkins(object) })),
   }
   const stars = Object.entries(STAR_SIZES).map(([name, size]) => lightStars(part(name) as THREE.Points, size, dot))
   const planets = PLANETS.map(({ id, place }) => placePlanet(id, place, part(`Planet_${id}`)))
