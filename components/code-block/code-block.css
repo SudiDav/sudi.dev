@@ -1,0 +1,39 @@
+.code-block {
+  --code-foreground: #dbe3ef;
+  --code-token-keyword: #8fa9e6;
+  --code-token-function: #7ccbb5;
+  --code-token-parameter: #dbe3ef;
+  --code-token-string: #ddb77e;
+  --code-token-string-expression: #ddb77e;
+  --code-token-constant: #e59c7d;
+  --code-token-comment: #929bb0;
+  --code-token-punctuation: #a3abbb;
+  --code-token-link: #8fa9e6;
+  overflow: hidden;
+  border: 1px solid #253650;
+  border-radius: 0.875rem;
+  background: #0b1422;
+  color: var(--code-foreground);
+}
+.light .code-block { border-color: transparent; }
+
+.code-block figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0.75rem 0.25rem 1.25rem;
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  color: #b5c1d3;
+  font: 0.8125rem/1.6 var(--font-mono);
+}
+.code-block button { min-height: 2.75rem; padding-inline: 0.5rem; cursor: pointer; }
+.code-block button:hover { color: #fff; }
+
+.code-block pre {
+  overflow-x: auto;
+  padding: 1.125rem 1.25rem;
+  font: 0.875rem/1.65 var(--font-mono);
+}
+.code-block code { font: inherit; }
+
+.code-block :focus-visible { outline: 2px solid #aac3ff; outline-offset: -3px; }

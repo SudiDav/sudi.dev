@@ -66,7 +66,7 @@ export default async function WorkPage({
         </div>
 
         <section id="all-projects" aria-label={fr ? 'Galerie de projets' : 'Project gallery'} className="sky-shell work-gallery scroll-mt-6">
-          <div className="work-filters">
+          <div className="sky-filters">
             <FilterBar
               options={PROJECT_FILTERS}
               active={active}
