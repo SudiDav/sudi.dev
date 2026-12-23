@@ -1,5 +1,6 @@
 import { Inter, Geist, Geist_Mono } from 'next/font/google'
 import { SiteAnalytics } from '@/components/site-analytics'
+import { ThemeKeeper } from '@/components/theme-keeper'
 import { themeBootstrapScript } from '@/lib/theme'
 import type { SiteLocale } from '@/lib/locale'
 import '@/app/globals.css'
@@ -20,6 +21,7 @@ export function SiteDocument({ children, locale }: { children: React.ReactNode; 
       </head>
       <body className="antialiased">
         {children}
+        <ThemeKeeper />
         <SiteAnalytics cloudflare={process.env.HOSTING_PROVIDER === 'cloudflare'} />
       </body>
     </html>
