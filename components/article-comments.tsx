@@ -20,8 +20,8 @@ export function ArticleComments({ locale = 'en', slug = '' }: { locale?: SiteLoc
   if (!configured) return null
 
   return (
-    <section className="flex flex-col items-center px-4 py-12 md:px-8">
-      <div className="flex w-full max-w-[720px] flex-col gap-8">
+    <section className="sky-shell article-comments">
+      <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
           <h2 className="font-display text-[22px] font-semibold text-text-primary">
             {locale === 'fr' ? 'Commentaires' : 'Comments'}

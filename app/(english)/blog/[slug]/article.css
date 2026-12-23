@@ -33,12 +33,16 @@
 .article-cover--photo { aspect-ratio: 2.1; }
 .article-cover--banner { aspect-ratio: 16 / 9; }
 
-.article-columns {
+.article-columns,
+.article-comments {
   display: grid;
   grid-template-columns: minmax(12rem, 1fr) minmax(0, 42rem) minmax(0, 0.5fr);
   gap: clamp(2.5rem, 6vw, 6rem);
   padding-block: clamp(3rem, 6vw, 5.5rem);
 }
+
+.article-comments { padding-block: 0 clamp(3rem, 6vw, 5.5rem); }
+.article-comments > div { grid-column: 2; }
 
 .article-rail { position: sticky; top: 2rem; align-self: start; overflow-y: auto; max-height: calc(100vh - 4rem); }
 .article-rail nav { margin-top: 1.75rem; }
@@ -93,14 +97,16 @@
 .article-next-cover img { object-fit: cover; }
 
 @media (max-width: 56rem) {
-  .article-columns { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .article-columns,
+  .article-comments { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .article-comments > div { grid-column: 1; }
   .article-rail { position: static; overflow: visible; max-height: none; }
   .article-rail nav { margin-top: 1.25rem; }
 }
 @media (max-width: 44rem) {
   .article-header h1 { margin-block: 1rem 0.875rem; }
   .article-cover { margin-top: -7rem; }
-  .article-cover--photo { aspect-ratio: 1.6; }
+  .article-cover--photo { aspect-ratio: 16 / 9; }
   .article-byline { gap: 0.25rem 0.875rem; font-size: 0.875rem; }
   .article-byline img { margin-right: -0.125rem; }
   .article-text :is(p, ul, ol) { font-size: 1.0625rem; }
