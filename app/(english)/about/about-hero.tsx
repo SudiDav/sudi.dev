@@ -11,14 +11,14 @@ const PORTRAIT_CUTOUT = '/images/sudi-cutout.webp'
 
 const INTRO = {
   en: {
-    role: 'Software engineer & consultant',
+    role: 'Systems builder for the AI era',
     bio: 'I build software for banks, schools and agricultural businesses. I also help teams deploy and run it in the cloud.',
     available: 'Available for work',
     contact: 'Get in touch',
     work: 'View my work',
   },
   fr: {
-    role: 'Ingénieur logiciel et consultant',
+    role: 'Concepteur de systèmes à l’ère de l’IA',
     bio: 'Je développe des logiciels pour les banques, les écoles et les entreprises agricoles. J’aide aussi les équipes à les déployer et à les exploiter dans le cloud.',
     available: 'Disponible pour de nouveaux projets',
     contact: 'Me contacter',

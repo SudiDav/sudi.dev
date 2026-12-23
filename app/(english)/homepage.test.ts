@@ -48,7 +48,7 @@ describe.each([
     const { displayName } = await site.getSettings()
     expect(intro.match(/<h1[ >]/g)).toHaveLength(1)
     expect(intro.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1]).toBe(displayName)
-    expect(intro.includes(locale === 'fr' ? 'Ingénieur logiciel' : 'Software engineer')).toBe(true)
+    expect(intro.includes(locale === 'fr' ? 'Concepteur de systèmes à l’ère de l’IA' : 'Systems builder for the AI era')).toBe(true)
   })
 
   it('links three illustrated projects to their matching Work entries', () => {

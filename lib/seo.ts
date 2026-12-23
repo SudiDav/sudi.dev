@@ -19,8 +19,8 @@ function pageMetadata(
     height: 630,
     type: 'image/jpeg',
     alt: locale === 'fr'
-      ? 'Portrait de Sudi M. David — Ingénieur logiciel, DevOps et cloud à Lubumbashi, RDC'
-      : 'Portrait of Sudi M. David — Software Engineer, DevOps & Cloud in Lubumbashi, DRC',
+      ? 'Portrait de Sudi M. David — Concepteur de systèmes à l’ère de l’IA, Lubumbashi, RDC'
+      : 'Portrait of Sudi M. David — Systems builder for the AI era, Lubumbashi, DRC',
   }
 
   return {
