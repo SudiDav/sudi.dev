@@ -1,10 +1,22 @@
-import { Copy } from 'lucide-react'
+import { isValidElement } from 'react'
 import { Markdown } from '@/lib/markdown'
 import { isExternal } from '@/components/outbound-link'
+import { CodeBlock } from '@/components/code-block/code-block'
 import { NewsletterLink } from '@/components/newsletter-link'
 import { validateArticleBody } from '@/lib/article-safety'
-import { highlight } from '@/lib/highlight'
 import type { SiteLocale } from '@/lib/locale'
+
+function articleLink({ href = '', ...props }: React.ComponentProps<'a'>, locale: SiteLocale) {
+  if (href === '#newsletter') return <NewsletterLink locale={locale}>{props.children}</NewsletterLink>
+  const newTab = isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {}
+  return <a href={href} className="text-accent underline underline-offset-2" {...newTab} {...props} />
+}
+
+function ArticleCode({ children, locale }: React.ComponentProps<'pre'> & { locale: SiteLocale }) {
+  const code = children as React.ReactElement<{ className?: string; children?: string }>
+  const language = code?.props?.className?.replace('language-', '') ?? ''
+  return <CodeBlock source={String(code?.props?.children ?? '').replace(/\n$/, '')} language={language} locale={locale} />
+}
 
 /**
  * Design: "Article Body" — COLUMN, padding [48,360], gap 28. Paragraphs are
@@ -20,7 +32,10 @@ export function createMdxComponents(locale: SiteLocale = 'en') {
       <h3 className="font-display text-[22px] font-semibold text-text-primary" {...props} />
     ),
     p: (props: React.ComponentProps<'p'>) => (
-      <p className="text-[17px] leading-[1.8] text-text-secondary" {...props} />
+      <p
+        className={`text-[17px] leading-[1.8] text-text-secondary ${isValidElement(props.children) && props.children.type === 'strong' ? 'article-pull-quote' : ''}`}
+        {...props}
+      />
     ),
     blockquote: (props: React.ComponentProps<'blockquote'>) => (
       <blockquote
@@ -31,52 +46,8 @@ export function createMdxComponents(locale: SiteLocale = 'en') {
     ul: (props: React.ComponentProps<'ul'>) => (
       <ul className="list-disc pl-6 text-[17px] leading-[1.8] text-text-secondary" {...props} />
     ),
-    a: ({ href = '', ...props }: React.ComponentProps<'a'>) =>
-      href === '#newsletter' ? (
-        <NewsletterLink locale={locale}>{props.children}</NewsletterLink>
-      ) : (
-        // Migrated posts link out to docs and downloads; those should not replace
-        // the article the reader is in the middle of.
-        <a
-          href={href}
-          className="text-accent underline underline-offset-2"
-          {...(isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          {...props}
-        />
-      ),
-    pre: ({ children }: React.ComponentProps<'pre'>) => {
-      // Design: "Code Block" — padding 24, gap 2, a header row carrying the
-      // language in Geist Mono 11/600 plus a copy icon, then one text node per
-      // line at Geist Mono 13/1.6.
-      //
-      // Tokens are coloured by Shiki through the --code-* variables in
-      // globals.css, so the palette is the site's own rather than a stock theme.
-      const child = children as React.ReactElement<{ className?: string; children?: string }>
-      const language = child?.props?.className?.replace('language-', '') ?? ''
-      const lines = highlight(String(child?.props?.children ?? '').replace(/\n$/, ''), language)
-
-      return (
-        <div className="flex flex-col rounded-2xl border border-border bg-bg-card p-6">
-          <div className="flex items-center justify-between pb-3">
-            <span className="font-mono text-[11px] font-semibold text-text-tertiary">{language}</span>
-            <Copy size={14} className="text-text-tertiary" />
-          </div>
-          <div className="flex flex-col gap-0.5 overflow-x-auto">
-            {lines.map((tokens, index) => (
-              <span key={index} className="font-mono text-[13px] leading-[1.6] whitespace-pre text-[var(--code-foreground)]">
-                {tokens.length === 0
-                  ? ' '
-                  : tokens.map((token, i) => (
-                      <span key={i} style={token.color ? { color: token.color } : undefined}>
-                        {token.content}
-                      </span>
-                    ))}
-              </span>
-            ))}
-          </div>
-        </div>
-      )
-    },
+    a: (props: React.ComponentProps<'a'>) => articleLink(props, locale),
+    pre: (props: React.ComponentProps<'pre'>) => <ArticleCode locale={locale} {...props} />,
     code: (props: React.ComponentProps<'code'>) => <code className="font-mono" {...props} />,
   }
 }

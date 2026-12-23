@@ -14,7 +14,7 @@ Si vous avez installé tous les outils nécessaires, notamment le SDK .NET et un
 
 Passons à la première étape :
 
-**Étape 1 : créer un projet.**
+## Étape 1 : créer un projet.
 
 Commencez par créer un projet ASP.NET Core Web API depuis le terminal. Ouvrez-le, placez-vous dans le répertoire de votre choix avec la commande `cd`, puis créez le projet comme ceci :
 
@@ -22,7 +22,7 @@ Commencez par créer un projet ASP.NET Core Web API depuis le terminal. Ouvrez-l
 
 La commande ci-dessus génère un modèle de Web API qui nous servira de point de départ. Comme nous travaillons avec des API minimales, nous n’avons pas besoin du dossier `controller` ni de la classe `WeatherForecast` : nous allons donc les supprimer.
 
-**Étape 2 : définir le Data Transfer Object (DTO) de l’e-mail**
+## Étape 2 : définir le Data Transfer Object (DTO) de l’e-mail
 
 Nous devons définir un modèle de Data Transfer Object (DTO) pour transmettre efficacement les données de notre API au serveur de messagerie. Ici, le DTO transporte les informations de l’e-mail de l’API au serveur, qui l’enverra ensuite au destinataire.
 
@@ -40,7 +40,7 @@ public class EmailDto
 }
 ```
 
-**Étape 3 : créer l’interface du service d’e-mail**
+## Étape 3 : créer l’interface du service d’e-mail
 
 À la racine du projet, créons un dossier nommé `Services.` À l’intérieur, créons une interface appelée `IEmailService` :
 
@@ -91,7 +91,7 @@ public class EmailService : IEmailService
 }
 ```
 
-**Étape 4 : configurer le point de terminaison de l’API**
+## Étape 4 : configurer le point de terminaison de l’API
 
 Notre service d’e-mail est prêt. Créons maintenant un point de terminaison qui l’utilise pour traiter les requêtes d’envoi d’e-mail.
 
@@ -148,7 +148,7 @@ app.Run();
 
 Nous associons ici une requête HTTP POST à la route `/email`. À chaque requête reçue sur cette route, l’application appelle la méthode `SendEmail` du service d’e-mail en lui transmettant les données reçues.
 
-**Étape 5 : configurer l’application**
+## Étape 5 : configurer l’application
 
 Dernière étape : vérifions que notre application dispose de la bonne configuration pour envoyer des e-mails. Nous enregistrons ces paramètres dans le fichier appsettings.json :
 
@@ -171,11 +171,11 @@ Pour cet exemple, nous utilisons Ethereal Email, un service SMTP fictif en ligne
 
 Pour commencer vos essais, créez un compte gratuit sur [Ethereal](https://ethereal.email/). Une fois le compte créé, le service vous fournit un nom d’utilisateur et un mot de passe à renseigner dans le fichier appsettings.json.
 
-**Étape 6 : tester avec Swagger**
+## Étape 6 : tester avec Swagger
 
 Le projet ASP.NET Core Minimal API ayant été généré avec Swagger préconfiguré, les tests de l’API sont très simples. Swagger offre une interface interactive qui permet d’envoyer des requêtes HTTP aux points de terminaison et d’en consulter les réponses directement dans le navigateur, sans outil supplémentaire comme Postman. Pour l’utiliser, démarrez l’application (en cliquant sur Exécuter dans l’IDE JetBrains Rider ou en lançant `dotnet run` dans le terminal), puis ouvrez [https://localhost:\{yourPort\}/swagger/index.html](https://localhost:5001/swagger/index.html) dans votre navigateur. Sur la page Swagger, sous `POST /email`, cliquez sur `Try it out`, remplissez le corps de la requête avec le DTO d’e-mail de votre choix, en indiquant les champs From, To, Subject et Body au format JSON, puis cliquez sur `Execute`. Swagger enverra une requête POST à notre point de terminaison `/email`, comme le ferait n’importe quelle application cliente. Grâce à l’interface Swagger, vous pourrez immédiatement consulter la réponse. Un code de réponse 200 et le message obtenu indiquent que l’e-mail a bien été soumis. Avec Swagger intégré à votre processus de développement, tester une API devient efficace et simple.
 
-**Conclusion**
+## Conclusion
 
 Dans cet article, nous avons vu comment envoyer un e-mail depuis une API minimale ASP.NET Core avec MailKit. Nous avons commencé par créer un projet et un Data Transfer Object (DTO) pour transmettre les données de l’e-mail au serveur de messagerie. Nous avons ensuite défini l’interface d’un service d’e-mail, puis l’avons implémentée avec MailKit pour gérer l’envoi.
 

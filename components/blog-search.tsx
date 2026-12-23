@@ -35,8 +35,8 @@ export function BlogSearch({ query, locale = 'en' }: { query: string; locale?: S
   }
 
   return (
-    <div className="flex w-full items-center gap-2.5 rounded-full border border-border bg-bg-card px-4 py-2.5 focus-within:border-border-hover sm:w-[280px]">
-      <Search size={16} className="shrink-0 text-text-tertiary" />
+    <div className="blog-search flex items-center gap-2.5 border border-border px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--sky-link)]">
+      <Search size={16} className="shrink-0 text-text-tertiary" aria-hidden="true" />
       <input
         ref={inputRef}
         type="search"

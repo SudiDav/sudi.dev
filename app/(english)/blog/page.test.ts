@@ -9,6 +9,7 @@ vi.mock('@/lib/content', () => ({
       slug: 'post',
       title: 'First query wins',
       excerpt: 'A test post',
+      date: '2026-10-01',
       category: 'Craft',
       readingTime: '4 min read',
       tags: [],
@@ -18,18 +19,17 @@ vi.mock('@/lib/content', () => ({
 }))
 vi.mock('@/components/site-header', () => ({ SiteHeader: () => null }))
 vi.mock('@/components/site-footer', () => ({ SiteFooter: () => null }))
-vi.mock('@/components/page-intro', () => ({ PageIntro: () => null }))
 vi.mock('@/components/filter-bar', () => ({ FilterBar: () => null }))
 vi.mock('@/components/blog-search', () => ({ BlogSearch: () => null }))
 vi.mock('@/components/featured-blog-card', () => ({ FeaturedBlogCard: () => null }))
-vi.mock('@/components/article-item', () => ({ ArticleItem: () => null }))
-vi.mock('@/components/tech-badge', () => ({ TechBadge: () => null }))
+vi.mock('@/components/post-row', () => ({ PostRow: () => null }))
 vi.mock('@/components/newsletter-form', () => ({ NewsletterForm: () => null }))
 
 import { BlogSearch } from '@/components/blog-search'
-import { ArticleItem } from '@/components/article-item'
+import { PostRow } from '@/components/post-row'
 import { FeaturedBlogCard } from '@/components/featured-blog-card'
 import { getPublishedPosts } from '@/lib/content'
+import { BookSpines } from './library-sections'
 import BlogPage from './page'
 
 function findBlogSearchQuery(node: unknown): string | undefined {
@@ -55,16 +55,16 @@ describe('BlogPage search query boundary', () => {
     expect(findBlogSearchQuery(page)).toBe('')
   })
 
-  it('provides a reading desk composition for the live featured post', async () => {
+  it('shows the published posts on the book shelf', async () => {
     const page = await BlogPage({ searchParams: Promise.resolve({}) })
 
-    expect(findClassName(page, 'reading-desk-page')).toBe(true)
+    expect(findElementProps(page, BookSpines)?.posts).toMatchObject([{ slug: 'post' }])
   })
 
   it('keeps regular articles available when no post is featured', async () => {
     const page = await BlogPage({ searchParams: Promise.resolve({}) })
 
-    expect(findElementType(page, ArticleItem)).toBe(true)
+    expect(findElementType(page, PostRow)).toBe(true)
   })
 
   it('passes a changed featured post title and cover together to the book link', async () => {
@@ -91,13 +91,6 @@ describe('BlogPage search query boundary', () => {
     })
   })
 })
-
-function findClassName(node: unknown, expected: string): boolean {
-  if (!isValidElement<{ children?: ReactNode; className?: string }>(node)) return false
-  if (node.props.className?.split(/\s+/).includes(expected)) return true
-
-  return Children.toArray(node.props.children).some((child) => findClassName(child, expected))
-}
 
 function findElementType(node: unknown, expectedType: unknown): boolean {
   if (!isValidElement<{ children?: ReactNode }>(node)) return false

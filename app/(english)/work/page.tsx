@@ -104,7 +104,7 @@ export default async function WorkPage({ searchParams, locale = 'en' }: WorkPage
       <main className="flex-1">
         <WorkHero locale={locale} />
         <section id="all-projects" aria-label={labels.gallery} className="sky-shell work-gallery scroll-mt-6">
-          <div className="work-filters">
+          <div className="sky-filters">
             <FilterBar options={PROJECT_FILTERS} active={active} label={labels.filter} labels={labels.categories} size="work" />
             <p role="status">{labels.count(projects.length)}</p>
           </div>

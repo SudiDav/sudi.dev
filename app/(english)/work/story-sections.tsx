@@ -123,7 +123,7 @@ export function StoryCall({ locale, contact }: { locale: SiteLocale; contact: st
   const french = locale === 'fr'
   return (
     <section className="ink-band" aria-labelledby="story-call">
-      <div className="sky-shell story-call">
+      <div className="sky-shell sky-call">
         <div>
           <h2 id="story-call">{french ? 'Envie de travailler ensemble ?' : 'Interested in working together?'}</h2>
           <p>
@@ -141,10 +141,10 @@ export function StoryCall({ locale, contact }: { locale: SiteLocale; contact: st
 export function NextStory({ project, locale }: StoryProps) {
   const french = locale === 'fr'
   return (
-    <aside className="story-next" aria-labelledby="next-story">
+    <aside className="sky-next" aria-labelledby="next-story">
       <Link href={localePath(locale, `/work/${project.slug}`)} className="sky-shell">
         <div>
-          <p className="story-next-label">{french ? 'Histoire suivante' : 'Next story'}</p>
+          <p className="sky-next-label">{french ? 'Histoire suivante' : 'Next story'}</p>
           <h2 id="next-story">{project.title}</h2>
           <p>{project.tension ?? project.shortDescription ?? project.description}</p>
           <span className="sky-link">

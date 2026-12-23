@@ -39,25 +39,28 @@ vi.mock('@/components/article-comments', () => ({
     createElement('section', { 'data-comments-locale': locale, 'data-comments-slug': slug }),
 }))
 vi.mock('@/components/newsletter-form', () => ({ NewsletterForm: () => null }))
-vi.mock('@/components/article-item', () => ({ ArticleItem: () => null }))
 
 import FrenchArticlePage, { generateMetadata, generateStaticParams } from './page'
 import { getPublishedPost, getPublishedPosts } from '@/lib/content'
 
 describe('French article page', () => {
-  it('renders localized article labels, content and related links', async () => {
+  it('renders localized article labels, content and the next article', async () => {
+    vi.mocked(getPublishedPosts).mockResolvedValueOnce([
+      { slug: 'article-francais' },
+      { slug: 'article-suivant', title: 'La suite', excerpt: 'Un autre article.', cover: '/images/blog/article.png' },
+    ] as never)
     const html = renderToStaticMarkup(
       await FrenchArticlePage({ params: Promise.resolve({ slug: 'article-francais' }) }),
     )
 
     expect(html).toContain('Un article en français')
     expect(html).toContain('4 min de lecture')
-    expect(html).toContain('ÉCRIT PAR')
     expect(html).toContain('data-body-locale="fr"')
     expect(html).toContain('Texte français.')
     expect(html).toContain('data-comments-locale="fr"')
     expect(html).toContain('data-comments-slug="article-francais"')
-    expect(html).toContain('Articles similaires')
+    expect(html).toContain('Article suivant')
+    expect(html).toContain('href="/fr/blog/article-suivant"')
     expect(html).toContain('href="/fr/blog"')
     expect(getPublishedPost).toHaveBeenCalledWith('article-francais', 'fr')
   })

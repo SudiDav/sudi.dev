@@ -96,6 +96,68 @@ a:hover .sky-link svg { translate: 4px 0; }
 .sky-button svg { flex-shrink: 0; }
 .sky-button:hover { background: var(--ink-accent); }
 
+.sky-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-block: 2rem;
+}
+
+.sky-filters [role='status'] { color: var(--text-secondary); font-size: 0.875rem; }
+
+.sky-filters button {
+  min-height: 2.75rem;
+  padding-inline: 1.125rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+.sky-filters button:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.sky-filters button[aria-checked='true'] {
+  border-color: transparent;
+  background: #aac3ff;
+  color: #142235;
+}
+.light .sky-filters button[aria-checked='true'] { background: #172537; color: #fff; }
+
+.sky-next { border-top: 1px solid var(--border); background: var(--bg-secondary); }
+.sky-next > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: center;
+  gap: 2rem 4rem;
+  padding-block: 3rem;
+}
+.sky-next p { max-width: 48ch; color: var(--text-secondary); }
+.sky-next h2 {
+  margin-block: 0.375rem 0.75rem;
+  color: var(--text-primary);
+  font: 700 clamp(1.75rem, 3.4vw, 2.75rem)/1.08 var(--font-display);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.sky-next a:hover h2 { color: var(--sky-link); }
+.sky-next .sky-next-label { font-size: 0.9375rem; }
+
+.sky-call {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem 3rem;
+  padding-block: 3.5rem;
+}
+.sky-call h2 {
+  font: 700 clamp(1.5rem, 2.6vw, 2.125rem)/1.15 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.sky-call p { max-width: 46ch; margin-top: 0.5rem; color: var(--ink-text-secondary); }
+
 .sky-page :is(main, footer) :focus-visible {
   outline: 2px solid var(--sky-link);
   outline-offset: 4px;
@@ -108,6 +170,13 @@ a:hover .sky-link svg { translate: 4px 0; }
     max-width: 84rem;
     padding-inline: clamp(1rem, 5vw, 5rem);
   }
+}
+
+@media (max-width: 44rem) {
+  .sky-filters { padding-block: 1.5rem; }
+  .sky-filters button { padding-inline: 0.875rem; }
+  .sky-next > a { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 2.25rem; }
+  .sky-next > a > :last-child { order: -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

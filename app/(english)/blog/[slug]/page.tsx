@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getPublishedPost, getPublishedPosts } from '@/lib/content'
-import { ArticleView, articleMetadata } from '../views'
+import { ArticleView, articleMetadata } from './article-view'
 
 export async function generateStaticParams() {
   return (await getPublishedPosts()).map((post) => ({ slug: post.slug }))
