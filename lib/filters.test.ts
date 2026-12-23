@@ -3,6 +3,7 @@ import {
   filterProjects,
   filterPostsByCategory,
   searchPosts,
+  selectFeaturedPost,
   PROJECT_CATEGORIES,
   POST_CATEGORIES,
   PROJECT_FILTERS,
@@ -51,6 +52,15 @@ describe('filterPostsByCategory', () => {
 
   it('does not match on differing case, which is why content stores Title Case', () => {
     expect(filterPostsByCategory(posts, 'ARCHITECTURE')).toHaveLength(0)
+  })
+})
+
+describe('selectFeaturedPost', () => {
+  it('reserves only the most recently pinned post for the featured slot', () => {
+    const older = { ...posts[0], featured: true }
+    const pinned = { ...posts[1], featured: true, featuredAt: '2026-11-19T18:45:00.000Z' }
+    expect(selectFeaturedPost([older, pinned])).toEqual(pinned)
+    expect(selectFeaturedPost([pinned, older])).toEqual(pinned)
   })
 })
 

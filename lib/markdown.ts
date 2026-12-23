@@ -29,22 +29,26 @@ function anchorFrom(text: string): string {
   return plain.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section'
 }
 
+function freeAnchor(anchor: string, taken: Set<string>): string {
+  let candidate = anchor
+  for (let count = 2; taken.has(candidate); count++) candidate = `${anchor}-${count}`
+  return candidate
+}
+
 function addHeadingAnchors(tree: MarkdownTree): (ArticleHeading & { tagName: string })[] {
-  const uses = new Map<string, number>()
+  const taken = new Set<string>()
   return tree.children.flatMap((node) => {
     if (node.type !== 'element' || !['h2', 'h3'].includes(node.tagName)) return []
     const text = textOf(node)
-    const anchor = anchorFrom(text)
-    const use = (uses.get(anchor) ?? 0) + 1
-    uses.set(anchor, use)
-    const id = use === 1 ? anchor : `${anchor}-${use}`
+    const id = freeAnchor(anchorFrom(text), taken)
+    taken.add(id)
     node.properties.id = id
     return [{ id, text, tagName: node.tagName }]
   })
 }
 
 export function articleHeadings(source: string): ArticleHeading[] {
-  const headings = addHeadingAnchors(parseMarkdown(source))
+  const headings = addHeadingAnchors(parseMarkdown(source)).filter(({ text }) => text.trim())
   const main = headings.filter(({ tagName }) => tagName === 'h2')
   return (main.length ? main : headings).map(({ id, text }) => ({ id, text }))
 }

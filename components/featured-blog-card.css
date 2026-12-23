@@ -18,8 +18,7 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(0 0 0 / 42%), rgb(255 255 255 / 12%) 3.5%, transparent 7%),
-    linear-gradient(transparent 25%, rgb(5 12 27 / 88%));
+    linear-gradient(90deg, rgb(0 0 0 / 42%), rgb(255 255 255 / 12%) 3.5%, transparent 7%);
   content: '';
 }
 
@@ -29,7 +28,8 @@
   inset: auto 0 0;
   display: grid;
   gap: 0.75rem;
-  padding: 1.5rem;
+  padding: 4.5rem 1.5rem 1.5rem;
+  background: linear-gradient(transparent, rgb(5 12 27 / 84%) 4rem, rgb(5 12 27 / 92%));
   color: #c4cfde;
   font-size: 0.875rem;
 }
@@ -48,6 +48,6 @@
 @media (max-width: 78rem) { .featured-book { margin-right: 0.75rem; } }
 @media (max-width: 44rem) {
   .featured-book { margin-right: 0.5rem; }
-  .featured-book-copy { padding: 1.125rem; }
+  .featured-book-copy { padding: 4.5rem 1.125rem 1.125rem; }
 }
 @media (prefers-reduced-motion: reduce) { .featured-book { transition: none; } }

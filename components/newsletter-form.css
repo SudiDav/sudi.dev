@@ -29,19 +29,19 @@
 .newsletter-done p { display: flex; align-items: center; gap: 0.5rem; }
 
 .newsletter-band {
-  --newsletter-line: var(--ink-control-line);
+  --newsletter-line: #8293ad;
   --newsletter-field: rgb(255 255 255 / 7%);
   --newsletter-field-solid: var(--ink-deep);
   --newsletter-text: var(--ink-text);
   --newsletter-hint: var(--ink-text-secondary);
   --newsletter-error: #ffb4a8;
 }
-.light .newsletter-band { --newsletter-field: #fff; --newsletter-error: #a3201a; }
+.light .newsletter-band { --newsletter-line: #5f6f8b; --newsletter-field: #fff; --newsletter-error: #a3201a; }
 .newsletter-band .newsletter-fields,
 .newsletter-band .newsletter-done { flex: 0 1 29rem; }
 
 .newsletter-card {
-  --newsletter-line: var(--border-hover);
+  --newsletter-line: #8293ad;
   --newsletter-field: var(--bg-primary);
   --newsletter-field-solid: var(--bg-primary);
   --newsletter-text: var(--text-primary);
@@ -55,6 +55,6 @@
   background: var(--bg-card);
   color: var(--text-primary);
 }
-.light .newsletter-card { --newsletter-error: #a3201a; }
+.light .newsletter-card { --newsletter-line: #7b879b; --newsletter-error: #a3201a; }
 .newsletter-card h2 { font: 700 1.25rem/1.3 var(--font-display); }
 .newsletter-card > p { color: var(--text-secondary); font-size: 0.875rem; line-height: 1.6; }

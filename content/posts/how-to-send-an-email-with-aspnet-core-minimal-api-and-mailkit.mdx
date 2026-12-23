@@ -14,7 +14,7 @@ Assuming you have all the necessary tools installed, including the .NET SDK and 
 
 Let's dive in and start with our first step:
 
-**Step 1. Create a new Project.**
+## Step 1. Create a new Project.
 
 Begin by creating a new ASP.NET Core Web API project using the terminal. Open the terminal, navigate to your preferred directory using the cd command, and create a new project as follows:
 
@@ -22,7 +22,7 @@ Begin by creating a new ASP.NET Core Web API project using the terminal. Open th
 
 With the command above, we have scaffolded a new web API template which we'll use as our starting point and since we are working with Minimal APIs, we don't require the `controller` folder and the `WeatherForecast` class, so we will get rid of them.
 
-**Step 2. Define the Email Data Transfer Object (DTO)**
+## Step 2. Define the Email Data Transfer Object (DTO)
 
 We need to define an Email Data Transfer Object (DTO) model for effectively passing data from our API to the mail server. In this context, we're using a DTO to carry email data from our API to the mail server, which will then send an email to the receiver.
 
@@ -40,7 +40,7 @@ public class EmailDto
 }
 ```
 
-**Step 3: Create the Email Service Interface**
+## Step 3: Create the Email Service Interface
 
 Under the project root, let's create a folder named `Services.` Within this folder, let's create an interface called `IEmailService` as follows:
 
@@ -91,7 +91,7 @@ public class EmailService : IEmailService
 }
 ```
 
-**Step 4: Configure the API Endpoint**
+## Step 4: Configure the API Endpoint
 
 Now that we have our email service set up, we will create an endpoint that utilizes this service to handle email-sending requests.
 
@@ -148,7 +148,7 @@ app.Run();
 
 Here, we are mapping an HTTP POST request to /email route. Whenever a POST request comes to /email, our app will call the SendEmail method from our email service using the data received in the request.
 
-**Step 5: Set Up Application Configurations**
+## Step 5: Set Up Application Configurations
 
 The final step is to ensure that our application has the correct configuration to send an email. We store these settings in our appsettings.json file:
 
@@ -171,11 +171,11 @@ We use Ethereal email, an online fake SMTP service, for this purpose. It helps c
 
 You need to create a free account on [Ethereal](https://ethereal.email/) to start testing. Once the account is set up, they provide a username and password, which you should update in the appsettings.json file.
 
-**Step 6: Test with Swagger**
+## Step 6: Test with Swagger
 
 Since our ASP.NET Core Minimal API project was scaffolded with Swagger preconfigured, it makes API testing a breeze. Swagger offers an interactive environment allowing the users to send HTTP requests to our endpoints and view the responses directly from the browser without needing any extra tooling such as Postman. To use Swagger, once we have our application running (which could be initiated by either clicking run in JetBrains Rider IDE or using the dotnet run command in terminal), we can navigate to [https://localhost:\{yourPort\}/swagger/index.html](https://localhost:5001/swagger/index.html) in our web browser. On the Swagger page, under `POST /email`, click `Try it out`, fill the request body with your preferred email Data Transfer Object (DTO) that includes the desired From, To, Subject, and Body attributes in JSON format, then click `Execute`. Swagger will send a POST request to our /email endpoint just as any client application would do. Thanks to the visibility provided by Swagger, you can immediately view the response to your request. A Response Code of 200 and a resultant message indicate that the email was submitted successfully. With tools like Swagger integrated in your development process, API testing becomes efficient and straightforward.
 
-**Conclusion**
+## Conclusion
 
 In this post, we have explored how to send an email from an ASP.NET Core Minimal API using MailKit. We started by setting up a new project and creating a Data Transfer Object (DTO) to pass email data to the mail server. We then defined an Email Service interface and implemented it using MailKit to handle the email sending functionality.
 

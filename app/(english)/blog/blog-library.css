@@ -71,8 +71,10 @@
 .book-spine:hover { translate: 0 -0.75rem; }
 
 .blog-library { padding-bottom: 4.5rem; }
-.sky-filters .blog-search { width: 17rem; min-height: 2.75rem; border-radius: 999px; background: var(--bg-secondary); }
+.sky-filters .blog-search { width: 17rem; min-height: 2.75rem; border-color: #66789a; border-radius: 999px; background: var(--bg-secondary); }
+.light .sky-filters .blog-search { border-color: #7b879b; }
 .sky-filters .blog-search input { font-size: 1rem; }
+.sky-page .sky-filters .blog-search input:focus-visible { outline: none; }
 .sky-filters .blog-search + [role='radiogroup'] { flex: 1 1 auto; }
 .blog-library-empty { padding-block: 2rem; color: var(--text-secondary); }
 

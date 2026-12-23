@@ -56,6 +56,7 @@ export function articleMetadata(post: Post, locale: SiteLocale, paired: boolean)
   const canonical = localePath(locale, path)
   const languageAlternates = paired ? { en: path, fr: localePath('fr', path) } : undefined
   const description = post.excerpt
+  const otherLocale = locale === 'fr' ? 'en_US' : 'fr_CD'
   return {
     title: post.title,
     description,
@@ -66,7 +67,7 @@ export function articleMetadata(post: Post, locale: SiteLocale, paired: boolean)
       title: post.title,
       description,
       locale: locale === 'fr' ? 'fr_CD' : 'en_US',
-      alternateLocale: paired ? (locale === 'fr' ? 'en_US' : 'fr_CD') : undefined,
+      alternateLocale: paired ? otherLocale : undefined,
       publishedTime: new Date(`${post.date}T00:00:00Z`).toISOString(),
       authors: ['https://sudi.dev'],
       tags: post.tags,

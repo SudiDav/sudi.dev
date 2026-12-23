@@ -19,8 +19,8 @@ const useIsClient = () =>
 
 /**
  * An article link written as `[text](#newsletter)` opens the signup form in a
- * modal instead of navigating. Without JavaScript it falls back to /blog, whose
- * sidebar carries the same form.
+ * modal instead of navigating. Without JavaScript it falls back to /blog, which
+ * ends with the same form.
  *
  * The dialog is portalled to <body> because the link sits inside a paragraph,
  * and a <dialog> there would be invalid HTML.
