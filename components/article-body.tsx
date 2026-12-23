@@ -6,6 +6,18 @@ import { NewsletterLink } from '@/components/newsletter-link'
 import { validateArticleBody } from '@/lib/article-safety'
 import type { SiteLocale } from '@/lib/locale'
 
+function articleLink({ href = '', ...props }: React.ComponentProps<'a'>, locale: SiteLocale) {
+  if (href === '#newsletter') return <NewsletterLink locale={locale}>{props.children}</NewsletterLink>
+  const newTab = isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {}
+  return <a href={href} className="text-accent underline underline-offset-2" {...newTab} {...props} />
+}
+
+function ArticleCode({ children, locale }: React.ComponentProps<'pre'> & { locale: SiteLocale }) {
+  const code = children as React.ReactElement<{ className?: string; children?: string }>
+  const language = code?.props?.className?.replace('language-', '') ?? ''
+  return <CodeBlock source={String(code?.props?.children ?? '').replace(/\n$/, '')} language={language} locale={locale} />
+}
+
 /**
  * Design: "Article Body" — COLUMN, padding [48,360], gap 28. Paragraphs are
  * Inter 17/1.8 in $text-secondary, H2s are Geist 28/700 in $text-primary, and
@@ -34,24 +46,8 @@ export function createMdxComponents(locale: SiteLocale = 'en') {
     ul: (props: React.ComponentProps<'ul'>) => (
       <ul className="list-disc pl-6 text-[17px] leading-[1.8] text-text-secondary" {...props} />
     ),
-    a: ({ href = '', ...props }: React.ComponentProps<'a'>) =>
-      href === '#newsletter' ? (
-        <NewsletterLink locale={locale}>{props.children}</NewsletterLink>
-      ) : (
-        // Migrated posts link out to docs and downloads; those should not replace
-        // the article the reader is in the middle of.
-        <a
-          href={href}
-          className="text-accent underline underline-offset-2"
-          {...(isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          {...props}
-        />
-      ),
-    pre: ({ children }: React.ComponentProps<'pre'>) => {
-      const code = children as React.ReactElement<{ className?: string; children?: string }>
-      const language = code?.props?.className?.replace('language-', '') ?? ''
-      return <CodeBlock source={String(code?.props?.children ?? '').replace(/\n$/, '')} language={language} locale={locale} />
-    },
+    a: (props: React.ComponentProps<'a'>) => articleLink(props, locale),
+    pre: (props: React.ComponentProps<'pre'>) => <ArticleCode locale={locale} {...props} />,
     code: (props: React.ComponentProps<'code'>) => <code className="font-mono" {...props} />,
   }
 }

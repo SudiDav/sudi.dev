@@ -6,7 +6,7 @@ import type { Post } from '@/lib/content.types'
 import { formatPostDate } from '@/lib/format'
 import { localePath, type SiteLocale } from '@/lib/locale'
 import { articleHeadings } from '@/lib/markdown'
-import { categoryLabel, tagLabel } from '@/lib/post-labels'
+import { categoryLabel, readingMinutes, tagLabel } from '@/lib/post-labels'
 import { ReadingProgress } from './reading-progress'
 
 type ArticleProps = { post: Post; locale: SiteLocale }
@@ -55,7 +55,7 @@ export function ArticleRail({ post, locale }: ArticleProps) {
   const headings = articleHeadings(post.body)
   return (
     <aside className="article-rail">
-      <ReadingProgress minutes={Number.parseInt(post.readingTime, 10) || 1} locale={locale} textId={TEXT_ID} />
+      <ReadingProgress minutes={readingMinutes(post.readingTime)} locale={locale} textId={TEXT_ID} />
       {headings.length > 1 && (
         <nav aria-label={title}>
           <h2>{title}</h2>
