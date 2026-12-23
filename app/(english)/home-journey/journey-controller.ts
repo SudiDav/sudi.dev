@@ -1,0 +1,179 @@
+import { LAST_STOP } from '@/components/universe/camera-path'
+import type { PlanetOnScreen, UniverseEngine } from '@/components/universe/universe-engine'
+import { LIGHT_CLASS, subscribeToTheme } from '@/lib/theme'
+import { openingLayout, orbitView } from './journey-scroll'
+
+export type JourneyStatus = 'waiting' | 'alive' | 'still'
+
+type Parts = { root: HTMLElement; canvas: HTMLCanvasElement; onStatus: (status: JourneyStatus) => void }
+
+/** Same condition as the moving layout in journey.css. */
+const MOVING_LAYOUT = '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem)'
+/** Distance of a planet's name from its centre, in pixels. */
+const NAME_OFFSET = 16
+/** The same for Energy, whose name stands above it to clear Emotion. */
+const ENERGY_NAME_OFFSET = -50
+/** Largest distance from a scene's resting place that still shows it whole, as a share of the scene. */
+const NEAR_ENOUGH = 0.08
+
+function progressOf(stage: HTMLElement): number {
+  const { top, height } = stage.getBoundingClientRect()
+  return Math.min(1, Math.max(0, -top / (height - window.innerHeight)))
+}
+
+function isOnScreen(stage: HTMLElement): boolean {
+  const { top, bottom } = stage.getBoundingClientRect()
+  return bottom > 0 && top < window.innerHeight
+}
+
+export class JourneyController {
+  private readonly root: HTMLElement
+  private readonly canvas: HTMLCanvasElement
+  private readonly onStatus: Parts['onStatus']
+  private readonly opening: HTMLElement
+  private readonly orbit: HTMLElement
+  private readonly words: HTMLElement
+  private readonly names: Map<string, HTMLElement>
+  private readonly steps: HTMLElement[]
+  private readonly stops: HTMLElement[]
+  private readonly movingLayout = window.matchMedia(MOVING_LAYOUT)
+  private readonly listeners = new AbortController()
+  private stopFollowingTheme = () => {}
+  private universe: UniverseEngine | null = null
+  private hasRequestedUniverse = false
+
+  constructor({ root, canvas, onStatus }: Parts) {
+    const find = (selector: string) => root.querySelector<HTMLElement>(selector)!
+    const findAll = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)]
+    this.root = root
+    this.canvas = canvas
+    this.onStatus = onStatus
+    this.opening = find('[data-stage="opening"]')
+    this.orbit = find('[data-stage="orbit"]')
+    this.words = find('[data-words]')
+    this.names = new Map(findAll('[data-planet]').map((name) => [name.dataset.planet!, name]))
+    this.steps = findAll('[data-step]')
+    this.stops = findAll('[data-stop]')
+  }
+
+  start() {
+    const { signal } = this.listeners
+    window.addEventListener('scroll', this.follow, { passive: true, signal })
+    window.addEventListener('resize', this.follow, { signal })
+    this.movingLayout.addEventListener('change', this.begin, { signal })
+    this.root.addEventListener('click', this.visitChosenPlanet, { signal })
+    this.root.addEventListener('focusin', this.revealFocused, { signal })
+    this.stopFollowingTheme = subscribeToTheme(this.paint)
+    this.begin()
+  }
+
+  stop() {
+    this.listeners.abort()
+    this.stopFollowingTheme()
+    this.universe?.dispose()
+    this.universe = null
+  }
+
+  setPaused(paused: boolean) {
+    this.universe?.setPaused(paused)
+  }
+
+  private readonly begin = () => {
+    if (this.movingLayout.matches && !this.hasRequestedUniverse) void this.loadUniverse()
+    this.follow()
+  }
+
+  private async loadUniverse() {
+    this.hasRequestedUniverse = true
+    try {
+      const { loadCosmos, UniverseEngine } = await import('@/components/universe/universe-engine')
+      const cosmos = await loadCosmos()
+      if (this.listeners.signal.aborted) return
+      this.universe = new UniverseEngine(this.canvas, cosmos, { onFrame: this.placeNames, onUnavailable: this.standStill })
+      this.paint()
+      this.onStatus('alive')
+      this.follow()
+    } catch {
+      this.standStill()
+    }
+  }
+
+  private readonly standStill = () => {
+    if (this.listeners.signal.aborted) return
+    this.universe?.dispose()
+    this.universe = null
+    this.onStatus('still')
+  }
+
+  private readonly paint = () => {
+    this.universe?.setLight(document.documentElement.classList.contains(LIGHT_CLASS))
+  }
+
+  private readonly follow = () => {
+    if (!this.movingLayout.matches) {
+      this.universe?.show(null)
+      return
+    }
+    const isOrbiting = isOnScreen(this.orbit)
+    const isOpening = isOnScreen(this.opening)
+    if (isOpening) this.followOpening(!isOrbiting)
+    if (isOrbiting) this.followOrbit()
+    if (!isOpening && !isOrbiting) {
+      this.root.dataset.scene = 'away'
+      this.universe?.show(null)
+    }
+  }
+
+  private followOpening(leads: boolean) {
+    const screen = { width: window.innerWidth, height: window.innerHeight }
+    const { top, bottom } = this.opening.getBoundingClientRect()
+    const wordsEnd = (top + window.scrollY + this.words.offsetTop + this.words.offsetHeight) / screen.height
+    const { part, view, styles } = openingLayout({ progress: progressOf(this.opening), screen, wordsEnd })
+    for (const [name, value] of Object.entries(styles)) this.opening.style.setProperty(name, value)
+    this.root.style.setProperty('--sky-rise', `${Math.min(0, bottom - screen.height)}px`)
+    if (!leads) return
+    this.root.dataset.scene = part
+    this.universe?.show(view)
+  }
+
+  private followOrbit() {
+    const progress = progressOf(this.orbit)
+    const current = Math.round(progress * LAST_STOP)
+    this.steps.forEach((step, index) => step.toggleAttribute('data-current', index === current))
+    this.stops.forEach((stop, index) => {
+      if (index + 1 === current) stop.setAttribute('aria-current', 'step')
+      else stop.removeAttribute('aria-current')
+    })
+    this.root.style.setProperty('--sky-rise', '0px')
+    this.root.dataset.scene = 'orbit'
+    this.universe?.show(orbitView(progress, { width: window.innerWidth, height: window.innerHeight }))
+  }
+
+  private readonly placeNames = (planets: PlanetOnScreen[]) => {
+    if (this.root.dataset.scene !== 'intro') return
+    const top = Math.max(0, this.opening.getBoundingClientRect().top)
+    for (const { id, x, y } of planets) {
+      const offset = id === 'energy' ? ENERGY_NAME_OFFSET : NAME_OFFSET
+      this.names.get(id)?.style.setProperty('translate', `calc(${x}px - 50%) ${y - top + offset}px`)
+    }
+  }
+
+  private readonly visitChosenPlanet = (event: MouseEvent) => {
+    const chosen = (event.target as Element).closest<HTMLElement>('[data-visit]')
+    if (chosen) this.goTo(this.orbit, Number(chosen.dataset.visit) / LAST_STOP, 'smooth')
+  }
+
+  private readonly revealFocused = ({ target }: FocusEvent) => {
+    const focused = target as Element
+    const scene = focused.closest<HTMLElement>('[data-shown-at]')
+    if (!scene || !this.movingLayout.matches || !focused.matches(':focus-visible')) return
+    const stage = scene.closest<HTMLElement>('[data-stage]')!
+    const place = Number(scene.dataset.shownAt)
+    if (Math.abs(progressOf(stage) - place) > NEAR_ENOUGH) this.goTo(stage, place, 'instant')
+  }
+
+  private goTo(stage: HTMLElement, place: number, behavior: ScrollBehavior) {
+    const { top, height } = stage.getBoundingClientRect()
+    window.scrollTo({ top: window.scrollY + top + (height - window.innerHeight) * place, behavior })
+  }
+}
