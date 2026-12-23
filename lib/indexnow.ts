@@ -7,7 +7,8 @@ const SECTIONS = ['', '/blog', '/work', '/about', '/privacy']
 // These English route files also implement the French views.
 const SHARED_VIEWS = new Map([
   ['app/(english)/home-view.tsx', ''],
-  ['components/philosophical-identity.tsx', ''],
+  ['app/(english)/home-journey/journey-copy.ts', ''],
+  ['components/universe/planets.ts', ''],
   ['app/(english)/about/page.tsx', '/about'],
   ['app/(english)/about/about-hero.tsx', '/about'],
   ['app/(english)/about/about-copy.ts', '/about'],
