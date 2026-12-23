@@ -31,7 +31,7 @@
   line-height: 1.6;
 }
 
-.story-hero .sky-link { margin-top: 1.25rem; }
+.story-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1.25rem; }
 
 .story-hero-artwork .project-folio-stage--rendered {
   width: 108%;

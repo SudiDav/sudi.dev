@@ -33,3 +33,7 @@
 @media (max-width: 44rem) {
   .work-hero { grid-template-columns: minmax(0, 1fr) 30%; padding-block: 2rem; }
 }
+
+@media (max-width: 24rem) {
+  .work-hero h1 { font-size: 2rem; }
+}
