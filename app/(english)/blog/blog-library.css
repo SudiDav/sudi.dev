@@ -66,6 +66,7 @@
   max-height: 100%;
   font: 600 0.8125rem/1.25 var(--font-display);
   text-wrap: balance;
+  text-orientation: sideways;
   writing-mode: vertical-rl;
 }
 .book-spine:hover { translate: 0 -0.75rem; }
@@ -110,6 +111,7 @@
 @media (max-width: 44rem) {
   .blog-shelf { gap: 2px; height: 19rem; }
   .book-spine:nth-child(n + 5) { display: none; }
+  .book-spine span { text-overflow: ellipsis; white-space: nowrap; }
   .book-spine { flex-grow: 1; }
   .sky-filters .blog-search { width: 100%; }
 }
