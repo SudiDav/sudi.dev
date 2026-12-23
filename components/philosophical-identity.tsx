@@ -10,7 +10,7 @@ export function PhilosophicalIdentity({ name, locale = 'en' }: { name: string; l
       </p>
       <h1 id="home-name">{name}</h1>
       <p className="identity-role">
-        {locale === 'fr' ? 'Ingénieur logiciel et consultant' : 'Software engineer & consultant'}
+        {locale === 'fr' ? 'Concepteur de systèmes à l’ère de l’IA' : 'Systems builder for the AI era'}
       </p>
     </div>
   )

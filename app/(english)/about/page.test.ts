@@ -31,8 +31,8 @@ function renderPage(locale: 'en' | 'fr' = 'en'): Promise<string> {
 
 describe('about page professional profile', () => {
   it.each([
-    ['en', '/work', 'Software engineer', 'Where I’ve worked'],
-    ['fr', '/fr/work', 'Ingénieur logiciel', 'Mon parcours professionnel'],
+    ['en', '/work', 'Systems builder for the AI era', 'Where I’ve worked'],
+    ['fr', '/fr/work', 'Concepteur de systèmes à l’ère de l’IA', 'Mon parcours professionnel'],
   ] as const)('introduces the engineer and links to work and contact in %s', async (locale, work, role, history) => {
     const html = await renderPage(locale)
     const intro = html.slice(html.indexOf('<main'), html.indexOf('</section>'))

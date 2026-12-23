@@ -35,7 +35,7 @@ describe.skipIf(!base)('rendered share previews', () => {
     expect(home.meta('twitter:title')).toBe(home.title)
     expect(home.meta('og:image:width')).toBe('1200')
     expect(home.meta('og:image:height')).toBe('630')
-    expect(home.meta('og:image:alt')).toContain(locale === 'fr' ? 'Ingénieur logiciel' : 'Software Engineer')
+    expect(home.meta('og:image:alt')).toContain(locale === 'fr' ? 'Concepteur de systèmes à l’ère de l’IA' : 'Systems builder for the AI era')
     expect(home.meta('twitter:image:alt')).toBe(home.meta('og:image:alt'))
     const asset = await fetch(new URL(new URL(image).pathname, base))
     expect(asset.status).toBe(200)
