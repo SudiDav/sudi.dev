@@ -59,11 +59,10 @@ describe.each([
     expect(anchors).toEqual(['almafrica', 'bcash-trivia-engine', 'ist-school-management'].map(slug => `${prefix}/work/${slug}`))
   })
 
-  it('shows the portrait before the puzzle and links to the profile and latest writing', () => {
+  it('shows the portrait and links to the profile and latest writing', () => {
     const prefix = locale === 'fr' ? '/fr' : ''
     const profile = markup.slice(markup.indexOf('id="portfolio"'), markup.indexOf('</main>'))
-    expect(profile.includes('portrait-puzzle__board')).toBe(false)
-    expect(profile.includes(locale === 'fr' ? 'Jouer au puzzle' : 'Play puzzle')).toBe(true)
+    expect(profile.includes('sudi-cutout.webp')).toBe(true)
     expect(profile.includes(`href="${prefix}/about"`)).toBe(true)
     expect(profile.match(/href="(?:\/fr)?\/blog\//g)).toHaveLength(4)
   })

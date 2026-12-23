@@ -1,5 +1,5 @@
 import { CENTRE } from './map'
-import { isSunUp } from './sun'
+import { isSunUp, sunHeight, SUNRISE_HEIGHT } from './sun'
 
 export type ThemeMode = 'light' | 'dark' | 'balance'
 export type ThemePreference = ThemeMode | 'system'
@@ -12,6 +12,10 @@ export const LIGHT_CLASS = 'light'
 export const DARK_ADMIN_CLASS = 'dark-admin'
 /** How often an open page checks the sun, in milliseconds. */
 const SUN_CHECK_INTERVAL = 60_000
+/** Height of the sun when the horizon glows most, in degrees. */
+const GLOW_HEIGHT = 1
+/** Distance from that height at which the glow is gone, in degrees. */
+const GLOW_RANGE = 14
 
 /** The mode each press of the public theme button leads to. */
 export const NEXT_MODE: Record<ThemeMode, ThemeMode> = { dark: 'light', light: 'balance', balance: 'dark' }
@@ -23,7 +27,7 @@ export const themeBootstrapScript = `
   try { stored = localStorage.getItem('${THEME_STORAGE_KEY}'); } catch (e) {}
   var choice = stored === 'light' || stored === 'dark' || stored === 'balance' ? stored : 'system';
   var light = choice === 'light';
-  if (choice === 'balance') light = (${isSunUp.toString()})(Date.now(), ${CENTRE.join(', ')});
+  if (choice === 'balance') light = (${sunHeight.toString()})(Date.now(), ${CENTRE.join(', ')}) > ${SUNRISE_HEIGHT};
   if (choice === 'system') light = window.matchMedia('(prefers-color-scheme: light)').matches;
   var root = document.documentElement;
   root.dataset.themeChoice = choice;
@@ -59,6 +63,12 @@ function shouldBeLight(preference: ThemePreference): boolean {
   return preference === 'light'
 }
 
+function paintGlow(preference: ThemePreference) {
+  const distance = Math.abs(sunHeight(Date.now(), ...CENTRE) - GLOW_HEIGHT)
+  const glow = preference === 'balance' ? Math.max(0, 1 - distance / GLOW_RANGE) : 0
+  document.documentElement.style.setProperty('--dusk', glow.toFixed(2))
+}
+
 function paint(preference: ThemePreference) {
   const root = document.documentElement
   const light = shouldBeLight(preference)
@@ -67,6 +77,7 @@ function paint(preference: ThemePreference) {
   root.dataset.themeChoice = preference
   root.classList.toggle(LIGHT_CLASS, light)
   root.classList.toggle(DARK_ADMIN_CLASS, !light)
+  paintGlow(preference)
 
   requestAnimationFrame(() => {
     requestAnimationFrame(() => root.classList.remove('theme-switching'))
@@ -98,11 +109,13 @@ export function keepThemeCurrent(): () => void {
   const repaintIfChanged = () => {
     const preference = readPreference()
     if (shouldBeLight(preference) !== isPaintedLight()) paint(preference)
+    else paintGlow(preference)
   }
   const followOtherTab = (event: StorageEvent) => {
     if (event.key === THEME_STORAGE_KEY) paint(toPreference(event.newValue))
   }
 
+  repaintIfChanged()
   const timer = setInterval(repaintIfChanged, SUN_CHECK_INTERVAL)
   deviceTheme.addEventListener('change', repaintIfChanged)
   window.addEventListener('storage', followOtherTab)

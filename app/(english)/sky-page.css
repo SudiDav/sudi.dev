@@ -43,6 +43,7 @@
 .ink-page.sky-page .ink-band {
   background-color: var(--ink);
   background-image:
+    radial-gradient(ellipse 70% 90% at 50% 108%, rgb(255 150 90 / calc(var(--dusk, 0) * 60%)), transparent 70%),
     radial-gradient(ellipse at 76% 22%, var(--sky-light), transparent 45%),
     linear-gradient(115deg, var(--ink), var(--ink-deep) 72%, var(--ink));
 }

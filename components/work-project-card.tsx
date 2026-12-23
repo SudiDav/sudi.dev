@@ -11,12 +11,14 @@ type Props = {
   locale?: SiteLocale
   /** Shows the project across the full row, with its tension. */
   lead?: boolean
+  /** Heading level of the project title on its page. */
+  heading?: 'h2' | 'h3'
 }
 
 const CARD_SIZES = '(min-width: 1344px) 380px, (min-width: 1024px) 29vw, (min-width: 640px) 43vw, 92vw'
 const LEAD_SIZES = '(min-width: 1344px) 700px, (min-width: 704px) 52vw, 92vw'
 
-export function WorkProjectCard({ project, locale = 'en', lead = false }: Props) {
+export function WorkProjectCard({ project, locale = 'en', lead = false, heading: Heading = 'h2' }: Props) {
   const { slug, title, year, category, description, shortDescription, tension } = project
 
   return (
@@ -28,7 +30,7 @@ export function WorkProjectCard({ project, locale = 'en', lead = false }: Props)
             <span>{projectCategoryLabel(category, locale)}</span>
             <span>{year}</span>
           </p>
-          <h2>{title}</h2>
+          <Heading className="work-project-title">{title}</Heading>
           <p>{shortDescription ?? description}</p>
           {lead && tension && <p>{tension}</p>}
           <span className="sky-link">

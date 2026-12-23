@@ -1,4 +1,7 @@
-export function isSunUp(time: number, latitude: number, longitude: number): boolean {
+/** Height at which the top edge of the sun touches the horizon, in degrees. */
+export const SUNRISE_HEIGHT = -0.833
+
+export function sunHeight(time: number, latitude: number, longitude: number): number {
   const radians = Math.PI / 180
   const daysSince2000 = time / 86_400_000 - 10957.5
   const anomaly = (357.529 + 0.98560028 * daysSince2000) * radians
@@ -12,7 +15,10 @@ export function isSunUp(time: number, latitude: number, longitude: number): bool
   const sineOfHeight =
     Math.sin(latitude * radians) * Math.sin(declination) +
     Math.cos(latitude * radians) * Math.cos(declination) * Math.cos(hourAngle)
-  const sineOfSunrise = Math.sin(-0.833 * radians)
 
-  return sineOfHeight > sineOfSunrise
+  return Math.asin(sineOfHeight) / radians
+}
+
+export function isSunUp(time: number, latitude: number, longitude: number): boolean {
+  return sunHeight(time, latitude, longitude) > SUNRISE_HEIGHT
 }
