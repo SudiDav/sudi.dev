@@ -34,18 +34,25 @@ function StoryTitle({ title }: { title: string }) {
   )
 }
 
-function ProjectLink({ project, locale }: StoryProps) {
-  const { live, github } = project.links
-  const href = live || github
-  if (!href) return null
-
-  const labels = live ? { en: 'View project', fr: 'Voir le projet' } : { en: 'Source', fr: 'Code source' }
+function ProjectLink({ href, label, locale }: { href: string; label: string; locale: SiteLocale }) {
   return (
     <OutboundLink href={href} className="sky-link">
-      {labels[locale]}
+      {label}
       <span className="sr-only">{locale === 'fr' ? ' (s’ouvre dans un nouvel onglet)' : ' (opens in a new tab)'}</span>
       <ArrowUpRight size={16} aria-hidden="true" />
     </OutboundLink>
+  )
+}
+
+function ProjectLinks({ project, locale }: StoryProps) {
+  const french = locale === 'fr'
+  const { live, github } = project.links
+  if (!live && !github) return null
+  return (
+    <div className="story-links">
+      {live && <ProjectLink href={live} label={french ? 'Voir le projet' : 'View project'} locale={locale} />}
+      {github && <ProjectLink href={github} label={french ? 'Code source' : 'Source'} locale={locale} />}
+    </div>
   )
 }
 
@@ -64,7 +71,7 @@ export function StoryHeader({ project, locale }: StoryProps) {
           </nav>
           <StoryTitle title={project.title} />
           <p className="story-summary">{project.shortDescription ?? project.description}</p>
-          <ProjectLink project={project} locale={locale} />
+          <ProjectLinks project={project} locale={locale} />
         </div>
         <div className="story-hero-artwork">
           <ProjectFolio

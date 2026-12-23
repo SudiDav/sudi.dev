@@ -63,3 +63,7 @@
   .work-filters { padding-block: 1.5rem; }
   .work-filters button { padding-inline: 0.875rem; }
 }
+
+@media (max-width: 24rem) {
+  .work-hero h1 { font-size: 2rem; }
+}
