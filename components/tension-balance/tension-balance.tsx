@@ -1,10 +1,17 @@
 import './tension-balance.css'
 
-type Props = { tensionLabel: string; tension: string; balanceLabel: string; balance: string }
+type Props = {
+  tensionLabel: string
+  tension: string
+  balanceLabel: string
+  balance: string
+  /** Shorter band with larger text, for a sentence of a few words. */
+  statement?: boolean
+}
 
-export function TensionBalance({ tensionLabel, tension, balanceLabel, balance }: Props) {
+export function TensionBalance({ tensionLabel, tension, balanceLabel, balance, statement = false }: Props) {
   return (
-    <div className="tension-balance">
+    <div className={statement ? 'tension-balance tension-balance--statement' : 'tension-balance'}>
       <svg className="tension-balance-wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 0H50C63 0 63 50 50 50C37 50 37 100 50 100H0Z" />
       </svg>
