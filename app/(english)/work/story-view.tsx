@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { CallRequestButton } from '@/components/call-request-button'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { TensionBalance } from '@/components/tension-balance/tension-balance'
@@ -8,7 +7,7 @@ import { getProjects } from '@/lib/content'
 import { localePath, type SiteLocale } from '@/lib/locale'
 import { sectionMetadata } from '@/lib/seo'
 import { getSettings } from '@/lib/site'
-import { NextStory, StoryBody, StoryFacts, StoryHeader } from './story-sections'
+import { NextStory, StoryBody, StoryCall, StoryFacts, StoryHeader } from './story-sections'
 import '../ink-page.css'
 import '../sky-page.css'
 import './project-story.css'
@@ -67,25 +66,13 @@ export async function ProjectStoryView({ slug, locale }: { slug: string; locale:
           )}
           <div className="sky-shell story-columns">
             <StoryFacts project={project} locale={locale} />
-            <StoryBody source={project.body} />
+            <StoryBody project={project} />
           </div>
         </article>
 
         {next && <NextStory project={next} locale={locale} />}
 
-        <section className="ink-band" aria-labelledby="story-call">
-          <div className="sky-shell story-call">
-            <div>
-              <h2 id="story-call">{french ? 'Envie de travailler ensemble ?' : 'Interested in working together?'}</h2>
-              <p>
-                {french
-                  ? 'Parlez-moi de votre projet et des défis que rencontre votre équipe.'
-                  : 'Tell me what you’re building and where your team could use a hand.'}
-              </p>
-            </div>
-            <CallRequestButton locale={locale} className="sky-button" contact={settings.email} />
-          </div>
-        </section>
+        <StoryCall locale={locale} contact={settings.email} />
       </main>
 
       <SiteFooter locale={locale} />

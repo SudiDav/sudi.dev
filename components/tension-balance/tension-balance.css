@@ -5,7 +5,7 @@
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: clamp(26rem, 38vw, 34rem);
+  min-height: clamp(31rem, 42vw, 48rem);
   overflow: hidden;
   background: var(--yang);
 }

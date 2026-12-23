@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { CallRequestButton } from '@/components/call-request-button'
 import { isExternal, OutboundLink } from '@/components/outbound-link'
 import { ProjectArtwork } from '@/components/project-artwork/project-artwork'
 import { ProjectFolio } from '@/components/project-folio'
@@ -105,9 +106,29 @@ export function StoryFacts({ project, locale }: StoryProps) {
   )
 }
 
-export function StoryBody({ source }: { source: string }) {
-  validateArticleBody(source)
-  return <div className="story-prose"><Markdown source={source} components={BODY_COMPONENTS} /></div>
+export function StoryBody({ project }: { project: Project }) {
+  if (!project.body.trim()) return <div className="story-prose"><p>{project.description}</p></div>
+  validateArticleBody(project.body)
+  return <div className="story-prose"><Markdown source={project.body} components={BODY_COMPONENTS} /></div>
+}
+
+export function StoryCall({ locale, contact }: { locale: SiteLocale; contact: string }) {
+  const french = locale === 'fr'
+  return (
+    <section className="ink-band" aria-labelledby="story-call">
+      <div className="sky-shell story-call">
+        <div>
+          <h2 id="story-call">{french ? 'Envie de travailler ensemble ?' : 'Interested in working together?'}</h2>
+          <p>
+            {french
+              ? 'Parlez-moi de votre projet et des défis que rencontre votre équipe.'
+              : 'Tell me what you’re building and where your team could use a hand.'}
+          </p>
+        </div>
+        <CallRequestButton locale={locale} className="sky-button" contact={contact} />
+      </div>
+    </section>
+  )
 }
 
 export function NextStory({ project, locale }: StoryProps) {

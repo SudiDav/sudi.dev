@@ -21,6 +21,14 @@ function absoluteLanguageAlternates(path: string) {
   )
 }
 
+function coreEntries(locale: SiteLocale): MetadataRoute.Sitemap {
+  return CORE_PAGES.map(({ path, ...metadata }) => ({
+    url: `${SITE_URL}${localePath(locale, path)}`,
+    ...metadata,
+    alternates: { languages: absoluteLanguageAlternates(path) },
+  }))
+}
+
 function storyEntries(englishProjects: Project[], frenchProjects: Project[]): MetadataRoute.Sitemap {
   const frenchSlugs = new Set(frenchProjects.map((project) => project.slug))
   return englishProjects.flatMap(({ slug }) => {
@@ -45,16 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ])
   const frenchSlugs = new Set(frenchPosts.map((post) => post.slug))
 
-  const englishCore = CORE_PAGES.map(({ path, ...metadata }) => ({
-    url: `${SITE_URL}${path}`,
-    ...metadata,
-    alternates: { languages: absoluteLanguageAlternates(path) },
-  }))
-  const frenchCore = CORE_PAGES.map(({ path, ...metadata }) => ({
-    url: `${SITE_URL}${localePath('fr', path)}`,
-    ...metadata,
-    alternates: { languages: absoluteLanguageAlternates(path) },
-  }))
   const englishArticles = englishPosts.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: new Date(`${post.date}T00:00:00Z`),
@@ -73,8 +71,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   return [
-    ...englishCore,
-    ...frenchCore,
+    ...coreEntries('en'),
+    ...coreEntries('fr'),
     ...storyEntries(englishProjects, frenchProjects),
     ...englishArticles,
     ...frenchArticles,
