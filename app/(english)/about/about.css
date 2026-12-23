@@ -1,4 +1,4 @@
-.about-intro.ink-band { overflow: clip; }
+.about-intro.ink-band { isolation: auto; overflow: clip; }
 
 .about-hero {
   display: grid;
@@ -37,6 +37,11 @@
 }
 .about-facts [aria-haspopup='dialog']:hover { color: var(--ink-text); text-decoration: underline; text-underline-offset: 4px; }
 .about-facts [aria-haspopup='dialog'] svg { color: currentcolor; }
+@media (max-width: 72rem) {
+  .about-facts { position: relative; }
+  .about-facts > .relative { position: static; }
+  .about-facts .absolute { bottom: 2.75rem; }
+}
 .about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
 
 .about-portrait { position: relative; align-self: end; justify-self: center; width: min(100%, 27rem); }
