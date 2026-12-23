@@ -26,6 +26,7 @@
 .journey-sky,
 .journey-names,
 .journey-disc,
+.journey-hint,
 .journey-stops { display: none; }
 
 .journey-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; padding-block: 2.5rem; }

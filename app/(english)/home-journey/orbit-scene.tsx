@@ -14,7 +14,7 @@ export function OrbitScene({ locale, name }: { locale: SiteLocale; name: string 
           <div className="journey-steps">
             <div data-step>
               <h2 id="planet-visit">{copy.visitTitle}</h2>
-              <p>{copy.visitText}</p>
+              <p>{copy.visitText} <span className="journey-hint">{copy.visitHint}</span></p>
             </div>
             {PLANETS.map((planet) => (
               <div key={planet.id} data-step data-tone={planet.id}>

@@ -35,7 +35,7 @@ describe.each([
     const stream = await renderToReadableStream(await page())
     await stream.allReady
     markup = await new Response(stream).text()
-    const sceneStart = markup.indexOf('class="portfolio-world"')
+    const sceneStart = markup.indexOf('class="journey-picture"')
     expect(sceneStart).toBeGreaterThan(0)
     intro = markup.slice(0, sceneStart)
   })

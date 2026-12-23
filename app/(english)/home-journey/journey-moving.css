@@ -1,8 +1,9 @@
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 21.5rem) {
   .journey:not([data-status='still']) {
     .journey-sky { position: fixed; z-index: 0; inset: 0; display: block; translate: 0 var(--sky-rise, 0); }
     .journey-sky canvas { display: block; width: 100%; height: 100%; }
     .journey-picture { display: none; }
+    .journey-hint { display: inline; }
 
     .journey-stage.journey-stage { position: relative; z-index: 1; background: none; }
     .journey-opening { height: 330vh; }
@@ -87,6 +88,7 @@
     }
     .journey-steps > [data-current] { opacity: 1; pointer-events: auto; transition-delay: 0.12s; translate: 0 0; }
     .journey-steps :is(h2, h3) { font-size: clamp(2.75rem, 6.4vw, 5.75rem); letter-spacing: -0.06em; line-height: 0.98; }
+    .journey-steps h2 { font-size: clamp(2.5rem, 5vw, 4.75rem); }
     .journey-steps p { margin-top: 1.125rem; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); }
 
     .journey-stops { position: absolute; bottom: 1.75rem; left: clamp(1rem, 5vw, 5rem); display: flex; flex-wrap: wrap; gap: 0 1.5rem; max-width: calc(100% - 10rem); }
@@ -96,7 +98,6 @@
     .journey-stops [aria-current]::before { scale: 1.6; }
 
     @media (max-aspect-ratio: 1/1) {
-      .journey-pause { top: calc(100svh - 5.5rem); bottom: auto; }
       .journey-intro { align-items: flex-start; padding-block: 1.75rem 0; }
       .journey-actions { margin-top: 1.25rem; }
       .journey-invitation,
@@ -108,6 +109,7 @@
     }
 
     @media (max-width: 44rem) {
+      .journey-pause { top: 5.5rem; bottom: auto; }
       .journey-names { display: none; }
       .journey-side { inset-inline: clamp(1rem, 5vw, 5rem); width: auto; }
       .journey-side--improve { bottom: 5vh; }
@@ -133,6 +135,13 @@
     }
 
     @media (max-width: 44rem) and (max-height: 43rem) {
+      .journey-intro { padding-top: 1rem; }
+      .journey-prompt { display: none; }
+      .journey-role { font-size: 1.0625rem; }
+      .journey-actions .sky-button { padding-inline: 1rem; font-size: 0.8125rem; }
+      .journey-actions { margin-top: 0.75rem; }
+      .journey-steps :is(h2, h3) { font-size: 2.25rem; }
+      .journey-steps p { margin-top: 0.75rem; font-size: 1rem; }
       .journey-side--improve { bottom: 3vh; }
       .journey-side--build { top: 3vh; }
       .journey-side h2 { font-size: 1.5rem; }

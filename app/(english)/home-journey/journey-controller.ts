@@ -8,7 +8,8 @@ export type JourneyStatus = 'waiting' | 'alive' | 'still'
 type Parts = { root: HTMLElement; canvas: HTMLCanvasElement; onStatus: (status: JourneyStatus) => void }
 
 /** Same condition as the moving layout in journey.css. */
-const MOVING_LAYOUT = '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem)'
+const MOVING_LAYOUT =
+  '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 21.5rem)'
 /** Distance of a planet's name from its centre, in pixels. */
 const NAME_OFFSET = 16
 /** The same for Energy, whose name stands above it to clear Emotion. */
