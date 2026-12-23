@@ -1,10 +1,12 @@
-import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react'
 import { GithubIcon } from './brand-icons'
 import { OutboundLink } from './outbound-link'
 import { TechBadge } from './tech-badge'
 import { ProjectFolio } from './project-folio'
 import type { Project } from '@/lib/content.types'
-import type { SiteLocale } from '@/lib/locale'
+import { localePath, type SiteLocale } from '@/lib/locale'
+import { projectCategoryLabel } from '@/lib/project-labels'
 
 const projectLinkClass = 'inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-[var(--work-link)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent'
 
@@ -12,7 +14,7 @@ export function WorkProjectCard({ project, locale = 'en' }: { project: Project; 
   const { slug, title, year, category, cover, description, tech, links } = project
   const summary = project.shortDescription ?? description
   const fr = locale === 'fr'
-  const categoryLabel = fr ? ({ Fintech: 'Fintech', Platforms: 'Plateformes', 'Side Projects': 'Projets personnels' }[category] ?? category) : category
+  const categoryLabel = projectCategoryLabel(category, locale)
 
   return (
     <article id={slug} className="work-project-card min-w-0 scroll-mt-6">
@@ -34,6 +36,10 @@ export function WorkProjectCard({ project, locale = 'en' }: { project: Project; 
         </div>
         <h2 className="font-display text-lg leading-tight font-bold text-text-primary xl:text-xl">{title}</h2>
         <p className="text-sm leading-relaxed text-text-secondary">{summary}</p>
+        <Link href={localePath(locale, `/work/${slug}`)} aria-label={fr ? `Lire l’histoire : ${title}` : `Read the story: ${title}`} className={`${projectLinkClass} mt-2 min-h-10`}>
+          {fr ? 'Lire l’histoire' : 'Read the story'}
+          <ArrowRight size={15} aria-hidden="true" />
+        </Link>
       </div>
 
       <div className="work-project-actions">

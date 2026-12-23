@@ -51,12 +51,12 @@ describe.each([
     expect(intro.includes(locale === 'fr' ? 'Concepteur de systèmes à l’ère de l’IA' : 'Systems builder for the AI era')).toBe(true)
   })
 
-  it('links three illustrated projects to their matching Work entries', () => {
+  it('links three illustrated projects to their stories', () => {
     const prefix = locale === 'fr' ? '/fr' : ''
     const section = markup.slice(markup.indexOf('id="featured-projects"'), markup.indexOf('id="portfolio"'))
     expect(section.match(/<img\b/g)).toHaveLength(3)
-    const anchors = [...section.matchAll(/href="([^"]*\/work#[^"]+)"/g)].map(match => match[1])
-    expect(anchors).toEqual(['almafrica', 'bcash-trivia-engine', 'ist-school-management'].map(slug => `${prefix}/work#${slug}`))
+    const anchors = [...section.matchAll(/href="([^"]*\/work\/[^"]+)"/g)].map(match => match[1])
+    expect(anchors).toEqual(['almafrica', 'bcash-trivia-engine', 'ist-school-management'].map(slug => `${prefix}/work/${slug}`))
   })
 
   it('shows the portrait before the puzzle and links to the profile and latest writing', () => {

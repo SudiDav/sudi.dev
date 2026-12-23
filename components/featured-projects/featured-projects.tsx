@@ -3,16 +3,12 @@ import { ArrowRight } from 'lucide-react'
 import { ProjectFolio } from '@/components/project-folio'
 import type { Project } from '@/lib/content.types'
 import { localePath, type SiteLocale } from '@/lib/locale'
+import { projectCategoryLabel } from '@/lib/project-labels'
 import './featured-projects.css'
 
 /** A quiet, image-led introduction to the first three projects on the Work page. */
 export function FeaturedProjects({ projects, locale = 'en' }: { projects: Project[]; locale?: SiteLocale }) {
   const french = locale === 'fr'
-  const categories: Record<string, string> = {
-    Fintech: 'Fintech',
-    Platforms: 'Plateformes',
-    'Side Projects': 'Projets personnels',
-  }
 
   return (
     <section className="featured-projects home-shell" aria-labelledby="featured-projects">
@@ -29,13 +25,13 @@ export function FeaturedProjects({ projects, locale = 'en' }: { projects: Projec
           const titleId = `featured-project-${project.slug}`
           const summaryId = `featured-project-summary-${project.slug}`
           const summary = project.shortDescription ?? project.description
-          const category = french ? (categories[project.category] ?? project.category) : project.category
+          const category = projectCategoryLabel(project.category, locale)
 
           return (
             <li key={project.slug} className="featured-project">
               <Link
                 className="featured-project-link"
-                href={localePath(locale, `/work#${project.slug}`)}
+                href={localePath(locale, `/work/${project.slug}`)}
                 aria-labelledby={titleId}
                 aria-describedby={summaryId}
               >

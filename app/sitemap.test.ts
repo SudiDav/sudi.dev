@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const { getPublishedPosts } = vi.hoisted(() => ({ getPublishedPosts: vi.fn() }))
 
-vi.mock('@/lib/content', () => ({ getPublishedPosts }))
+vi.mock('@/lib/content', () => ({ getPublishedPosts, getProjects: async () => [] }))
 vi.mock('@/lib/site', () => ({ SITE_URL: 'https://example.test' }))
 
 import sitemap from './sitemap'

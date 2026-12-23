@@ -1,0 +1,89 @@
+.tension-balance {
+  --yin: #0b1422;
+  --yang: #e8eef8;
+  --edge: calc(max(0px, (100vw - 84rem) / 2) + clamp(1rem, 5vw, 5rem));
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: clamp(31rem, 42vw, 48rem);
+  overflow: hidden;
+  background: var(--yang);
+}
+
+.tension-balance svg {
+  position: absolute;
+  inset: -1px 0;
+  width: 100%;
+  height: calc(100% + 2px);
+  fill: var(--yin);
+}
+
+.tension-balance .tension-balance-tall { display: none; }
+
+.tension-balance-half {
+  position: relative;
+  padding-block: clamp(3rem, 5vw, 4.5rem);
+}
+
+.tension-balance-half h2 {
+  margin-bottom: 0.875rem;
+  font: 550 1rem/1.4 var(--font-sans);
+}
+
+.tension-balance-half p {
+  font: 600 clamp(1.4375rem, 2.35vw, 2.125rem)/1.24 var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+
+.tension-balance-half--tension {
+  padding-right: 12%;
+  padding-left: var(--edge);
+  color: #f3f5f8;
+}
+.tension-balance-half--tension h2 { color: #aac3ff; }
+
+.tension-balance-half--balance {
+  align-self: end;
+  padding-right: var(--edge);
+  padding-left: 12%;
+  color: #142235;
+}
+.tension-balance-half--balance h2 { color: #355993; }
+
+.tension-balance-dot {
+  position: absolute;
+  width: clamp(1.75rem, 3vw, 2.75rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.tension-balance-dot--light { top: 25%; left: 55%; background: var(--yang); }
+.tension-balance-dot--dark { top: 75%; left: 45%; background: var(--yin); }
+
+@media (max-width: 44rem) {
+  .tension-balance {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+  }
+  .tension-balance .tension-balance-wide { display: none; }
+  .tension-balance .tension-balance-tall { display: block; }
+  .tension-balance-half { padding: 2.5rem clamp(1rem, 5vw, 5rem); }
+  .tension-balance-half--tension { padding-bottom: 5rem; }
+  .tension-balance-half--balance { padding-top: 5rem; }
+  .tension-balance-dot--light { top: 52.5%; left: 75%; }
+  .tension-balance-dot--dark { top: 47.5%; left: 25%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tension-balance-wide path { animation: tension-turn 1.1s cubic-bezier(0.3, 0, 0.1, 1) both; }
+  .tension-balance-dot { animation: tension-pop 0.5s 0.65s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+}
+
+@keyframes tension-turn {
+  from { d: path('M0 0H50C50 0 50 50 50 50C50 50 50 100 50 100H0Z'); }
+}
+
+@keyframes tension-pop {
+  from { scale: 0; }
+}

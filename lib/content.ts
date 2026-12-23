@@ -97,6 +97,8 @@ export async function getProjects(locale: SiteLocale = 'en'): Promise<Project[]>
       year: String(data.year),
       description: data.description,
       shortDescription: data.shortDescription,
+      tension: data.tension,
+      balance: data.balance,
       tech: data.tech ?? [],
       category: data.category,
       cover: data.cover ?? '',
@@ -118,6 +120,8 @@ export async function getProjects(locale: SiteLocale = 'en'): Promise<Project[]>
       title: entry.data.title,
       description: entry.data.description,
       shortDescription: entry.data.shortDescription,
+      tension: entry.data.tension,
+      balance: entry.data.balance,
     }]
   })
 }

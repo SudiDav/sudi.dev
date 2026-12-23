@@ -534,9 +534,10 @@ export async function createProject(
 
   const path = `content/projects/${slug}.mdx`
   const { body, ...frontmatter } = draft
+  if (body) validateArticleBody(body)
   const contents = serialise(
     frontmatter as unknown as Record<string, unknown>,
-    body ?? `${draft.description}`,
+    body ?? '',
   )
 
   if (target === 'local') {
@@ -602,6 +603,8 @@ function projectFromSource(slug: string, raw: Buffer): Project {
     year: String(data.year ?? ''),
     description: String(data.description ?? ''),
     shortDescription: data.shortDescription,
+    tension: data.tension,
+    balance: data.balance,
     tech: data.tech ?? [],
     category: String(data.category ?? ''),
     cover: String(data.cover ?? ''),
@@ -750,6 +753,7 @@ export async function saveProject(
   requireFreshVersion(expectedVersion, snapshot.raw)
   const existing = matter(snapshot.raw.toString('utf8'))
   const { body, ...frontmatter } = changes
+  if (body) validateArticleBody(body)
   // A replacement upload is flat artwork, even if the previous cover was a Blender render.
   const fields = { ...existing.data, ...frontmatter }
   if (frontmatter.cover !== existing.data.cover && !frontmatter.coverPresentation) {

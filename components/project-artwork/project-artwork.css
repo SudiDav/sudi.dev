@@ -1,0 +1,30 @@
+.project-artwork {
+  --paper: #a2b6d1;
+  position: relative;
+  display: grid;
+  align-items: center;
+  aspect-ratio: 12 / 7;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: linear-gradient(140deg,
+    color-mix(in srgb, var(--paper) 34%, var(--bg-secondary)),
+    color-mix(in srgb, var(--paper) 66%, var(--bg-secondary)));
+}
+
+.project-artwork::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: url('/images/exhibition-plaster.webp') center / cover;
+  opacity: 0.23;
+  mix-blend-mode: luminosity;
+}
+
+.project-artwork .project-folio-stage--rendered { aspect-ratio: 12 / 7; }
+
+.project-artwork[data-project='almafrica'] { --paper: #a7bc9f; }
+.project-artwork[data-project='bcash-trivia-engine'] { --paper: #969dd3; }
+.project-artwork[data-project='ist-school-management'] { --paper: #d5b991; }
+.project-artwork[data-project='wavesops'] { --paper: #6baebd; }
+.project-artwork[data-project='auction-car'] { --paper: #95a6af; }
+.project-artwork[data-project='altech-paygo'] { --paper: #ccae80; }
