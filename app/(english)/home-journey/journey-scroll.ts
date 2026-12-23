@@ -18,7 +18,7 @@ type OpeningLayout = {
   styles: Record<string, string>
 }
 
-const TURNING_FROM = 0.2
+const TURNING_FROM = 0.1
 const SPLIT_FROM = 0.74
 
 function openingPart(progress: number): OpeningLayout['part'] {
@@ -47,8 +47,8 @@ export function openingLayout({ progress, screen, wordsEnd }: OpeningScroll): Op
     part: openingPart(progress),
     view: { scene: 'opening', travel, opened, radius, shift: openingShift(travel, screen, wordsEnd) },
     styles: {
-      '--intro-shown': String(1 - between(progress, 0.03, TURNING_FROM)),
-      '--names-shown': String(1 - between(progress, 0, 0.1)),
+      '--intro-shown': String(1 - between(progress, 0.03, 0.2)),
+      '--names-shown': String(1 - between(progress, 0, TURNING_FROM)),
       '--disc-shown': String(between(progress, 0.43, 0.48)),
       '--seeds-shown': String(1 - between(progress, 0.6, SPLIT_FROM)),
       '--split-shown': String(between(progress, SPLIT_FROM, 0.84)),

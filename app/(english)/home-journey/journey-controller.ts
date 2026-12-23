@@ -9,13 +9,11 @@ type Parts = { root: HTMLElement; canvas: HTMLCanvasElement; onStatus: (status: 
 
 /** Same condition as the moving layout in journey.css. */
 const MOVING_LAYOUT =
-  '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 21.5rem)'
-/** Distance of a planet's name from its centre, in pixels. */
-const NAME_OFFSET = 16
-/** The same for Energy, whose name stands above it to clear Emotion. */
-const ENERGY_NAME_OFFSET = -50
+  '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 22rem)'
+/** Distance between a planet's edge and its name, in pixels. */
+const NAME_GAP = 2
 /** Largest distance from a scene's resting place that still shows it whole, as a share of the scene. */
-const NEAR_ENOUGH = 0.08
+const NEAR_ENOUGH = 0.03
 
 function progressOf(stage: HTMLElement): number {
   const { top, height } = stage.getBoundingClientRect()
@@ -42,6 +40,8 @@ export class JourneyController {
   private stopFollowingTheme = () => {}
   private universe: UniverseEngine | null = null
   private hasRequestedUniverse = false
+  /** True once the 3D scene has failed and the pictures have taken its place. */
+  private isStill = false
 
   constructor({ root, canvas, onStatus }: Parts) {
     const find = (selector: string) => root.querySelector<HTMLElement>(selector)!
@@ -103,6 +103,7 @@ export class JourneyController {
     if (this.listeners.signal.aborted) return
     this.universe?.dispose()
     this.universe = null
+    this.isStill = true
     this.onStatus('still')
   }
 
@@ -110,8 +111,12 @@ export class JourneyController {
     this.universe?.setLight(document.documentElement.classList.contains(LIGHT_CLASS))
   }
 
+  private isMoving(): boolean {
+    return this.movingLayout.matches && !this.isStill
+  }
+
   private readonly follow = () => {
-    if (!this.movingLayout.matches) {
+    if (!this.isMoving()) {
       this.universe?.show(null)
       return
     }
@@ -153,21 +158,25 @@ export class JourneyController {
   private readonly placeNames = (planets: PlanetOnScreen[]) => {
     if (this.root.dataset.scene !== 'intro') return
     const top = Math.max(0, this.opening.getBoundingClientRect().top)
-    for (const { id, x, y } of planets) {
-      const offset = id === 'energy' ? ENERGY_NAME_OFFSET : NAME_OFFSET
-      this.names.get(id)?.style.setProperty('translate', `calc(${x}px - 50%) ${y - top + offset}px`)
+    for (const { id, x, y, radius } of planets) {
+      const above = `calc(${y - top - radius - NAME_GAP}px - 100%)`
+      const below = `${y - top + radius + NAME_GAP}px`
+      this.names.get(id)?.style.setProperty('translate', `calc(${x}px - 50%) ${id === 'energy' ? above : below}`)
     }
   }
 
   private readonly visitChosenPlanet = (event: MouseEvent) => {
     const chosen = (event.target as Element).closest<HTMLElement>('[data-visit]')
-    if (chosen) this.goTo(this.orbit, Number(chosen.dataset.visit) / LAST_STOP, 'smooth')
+    if (!chosen) return
+    const stop = Number(chosen.dataset.visit)
+    this.goTo(this.orbit, stop / LAST_STOP, 'smooth')
+    this.stops[stop - 1].focus({ preventScroll: true })
   }
 
   private readonly revealFocused = ({ target }: FocusEvent) => {
     const focused = target as Element
     const scene = focused.closest<HTMLElement>('[data-shown-at]')
-    if (!scene || !this.movingLayout.matches || !focused.matches(':focus-visible')) return
+    if (!scene || !this.isMoving() || !focused.matches(':focus-visible')) return
     const stage = scene.closest<HTMLElement>('[data-stage]')!
     const place = Number(scene.dataset.shownAt)
     if (Math.abs(progressOf(stage) - place) > NEAR_ENOUGH) this.goTo(stage, place, 'instant')

@@ -14,10 +14,9 @@ type SymbolState = {
   pointer: { x: number; y: number }
 }
 
-type SculptedPose = { object: THREE.Object3D; position: THREE.Vector3; quaternion: THREE.Quaternion; scale: THREE.Vector3 }
+type SculptedPose = { object: THREE.Object3D; position: THREE.Vector3; quaternion: THREE.Quaternion }
 
 const UPRIGHT = new THREE.Quaternion()
-const SMALLEST_SCALE = 0.0001
 
 export class SymbolMotion {
   private readonly model: UniverseModel
@@ -25,45 +24,52 @@ export class SymbolMotion {
 
   constructor(model: UniverseModel) {
     this.model = model
-    const { spin, halves, seeds } = model.pieces
-    this.sculpted = [spin, ...halves, ...seeds].map((object) => ({
+    const { spin, halves } = model.pieces
+    this.sculpted = [spin, ...halves].map((object) => ({
       object,
       position: object.position.clone(),
       quaternion: object.quaternion.clone(),
-      scale: object.scale.clone(),
     }))
   }
 
   restoreSculptedPose() {
-    for (const { object, position, quaternion, scale } of this.sculpted) {
+    for (const { object, position, quaternion } of this.sculpted) {
       object.position.copy(position)
       object.quaternion.copy(quaternion)
-      object.scale.copy(scale)
     }
   }
 
   rememberSculptedPose() {
-    for (const { object, position, quaternion, scale } of this.sculpted) {
+    for (const { object, position, quaternion } of this.sculpted) {
       position.copy(object.position)
       quaternion.copy(object.quaternion)
-      scale.copy(object.scale)
     }
   }
 
   open(state: SymbolState) {
     this.turn(state)
-    const { spin, halves, seeds } = this.model.pieces
-    const seedScale = Math.max(SMALLEST_SCALE, 1 - smooth(between(state.opened, 0.45, 0.85)))
+    const { spin, halves } = this.model.pieces
     spin.quaternion.slerp(UPRIGHT, state.facing)
     halves.forEach((half) => half.position.multiplyScalar(1 - state.facing))
-    seeds.forEach((seed) => seed.scale.multiplyScalar(seedScale))
+    this.fadeSeeds(1 - smooth(between(state.opened, 0.45, 0.85)))
+  }
+
+  private fadeSeeds(shown: number) {
+    for (const { object, skins } of this.model.pieces.seeds) {
+      object.visible = shown > 0
+      skins.forEach((skin) => {
+        skin.transparent = shown < 1
+        skin.opacity = shown
+      })
+    }
   }
 
   private turn({ facing, opened, elapsed, pointer }: SymbolState) {
     const { symbol } = this.model
     const sweep = Math.sin(Math.PI * opened)
-    const facingTilt = sweep * -0.26 + pointer.y * 0.03 + Math.sin(elapsed * 0.5) * 0.012
-    const facingTurn = sweep * 0.5 + pointer.x * 0.035 + Math.cos(elapsed * 0.4) * 0.016
+    const drift = 1 - smooth(between(opened, 0.6, 0.9))
+    const facingTilt = sweep * -0.26 + pointer.y * 0.03 + Math.sin(elapsed * 0.5) * 0.012 * drift
+    const facingTurn = sweep * 0.5 + pointer.x * 0.035 + Math.cos(elapsed * 0.4) * 0.016 * drift
     symbol.rotation.set(
       mix(-0.55 + pointer.y * 0.12, facingTilt, facing),
       mix(0.48 + pointer.x * 0.16, facingTurn, facing),

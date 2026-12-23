@@ -27,6 +27,7 @@
 .journey-names,
 .journey-disc,
 .journey-hint,
+.journey-pause,
 .journey-stops { display: none; }
 
 .journey-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; padding-block: 2.5rem; }
@@ -65,6 +66,7 @@
 .journey-side strong { font: 600 1.1875rem/1.35 var(--font-display); letter-spacing: -0.02em; }
 .journey-side span { font-size: 0.9375rem; opacity: 0.82; }
 .journey-side a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.sky-page .ink-band .journey-side--improve :focus-visible { outline-color: #aac3ff; }
 .sky-page .ink-band .journey-side--build :focus-visible { outline-color: #355993; }
 
 .journey-orbit .sky-shell { padding-block: 4rem; }
