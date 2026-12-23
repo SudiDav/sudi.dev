@@ -28,7 +28,7 @@
     }
 
     .journey-intro { height: 100%; padding-block: 0 5rem; }
-    .journey-words { opacity: var(--intro-shown, 1); translate: 0 calc((var(--intro-shown, 1) - 1) * 60px); }
+    .journey-words { width: min(46%, 35rem); opacity: var(--intro-shown, 1); translate: 0 calc((var(--intro-shown, 1) - 1) * 60px); }
     .journey-names { display: block; opacity: var(--names-shown, 1); }
     .journey-names button {
       position: absolute;
@@ -99,6 +99,7 @@
 
     @media (max-aspect-ratio: 1/1) {
       .journey-intro { align-items: flex-start; padding-block: 1.75rem 0; }
+      .journey-words { width: min(100%, 35rem); }
       .journey-actions { margin-top: 1.25rem; }
       .journey-invitation,
       .journey-facts { margin-top: 0.875rem; }
