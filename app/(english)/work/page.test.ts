@@ -26,7 +26,6 @@ vi.mock('@/components/work-project-card', () => ({
   },
 }))
 vi.mock('@/components/company-showcase', () => ({ CompanyShowcase: () => null }))
-vi.mock('@/components/layout', () => ({ WORK_GUTTER: '' }))
 
 import WorkPage from './page'
 
@@ -105,7 +104,7 @@ describe('Work project gallery', () => {
   it('localizes the Work view and keeps project categories filterable by their stable ids', async () => {
     const html = await renderPage('fr')
 
-    expect(html).toMatch(/<h1[^>]*>Sélection de projets<\/h1>/)
+    expect(html).toMatch(/<h1[^>]*>Projets sélectionnés<\/h1>/)
     expect(html).toContain('3 projets')
     expect(html).toContain('Filtrer les projets par catégorie')
     expect(mocks.getProjects).toHaveBeenCalledWith('fr')
