@@ -113,6 +113,9 @@ describe('shared public views', () => {
     ['home-view.tsx', ''],
     ['about/page.tsx', '/about'],
     ['about/about-hero.tsx', '/about'],
+    ['about/about-copy.ts', '/about'],
+    ['about/about-sections.tsx', '/about'],
+    ['about/career-route.tsx', '/about'],
     ['work/page.tsx', '/work'],
     ['privacy/page.tsx', '/privacy'],
   ])('notifies both languages when %s changes', (file, page) => {

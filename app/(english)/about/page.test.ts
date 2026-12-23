@@ -52,13 +52,13 @@ describe('about page professional profile', () => {
     const html = await renderPage()
 
     expect(html).toContain('Software Engineering Consultant &amp; Entrepreneur')
-    expect(html).toContain('>Almafrica</p>')
-    expect(html).toContain('>Lubumbashi, DR Congo</p>')
-    expect(html).toContain('>IST Africa</p>')
-    expect(html).toContain('>Remote, Denmark</p>')
+    const stops = html.match(/<li>(?:(?!<\/li>).)*career-place.*?<\/li>/g) ?? []
+    const placeOf = (company: string) =>
+      stops.find(stop => stop.includes(`>${company}</p>`))?.match(/career-place">([^<]*)</)?.[1]
+    expect(placeOf('Almafrica')).toBe('Lubumbashi, DR Congo')
+    expect(placeOf('IST Africa')).toBe('Remote, Denmark')
+    expect(placeOf('Altech Group')).toBe('Goma, DR Congo (Hybrid)')
     expect(html).toContain('Cloud, DevOps &amp; Software Engineer')
-    expect(html).toContain('>Altech Group</p>')
-    expect(html).toContain('>Goma, DR Congo (Hybrid)</p>')
     expect(html).not.toContain('Kigali (Hybrid)')
   })
 
