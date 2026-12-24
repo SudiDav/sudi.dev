@@ -21,11 +21,17 @@ type Events = { onFrame: (planets: PlanetOnScreen[]) => void; onUnavailable: () 
 
 /** Longest step between two frames, in seconds. */
 const LONGEST_STEP = 0.1
-/** Length of the entrance, in milliseconds. */
-const ENTRANCE = 1700
+/** Length of the entrance, in seconds. */
+const ENTRANCE = 1.7
 const SMALLEST_SCALE = 0.0001
 /** Place of Energy in the list; it stands between the camera and Emotion. */
 const ENERGY = 1
+
+export function canDrawUniverse(): boolean {
+  const context = document.createElement('canvas').getContext('webgl2')
+  context?.getExtension('WEBGL_lose_context')?.loseContext()
+  return context !== null
+}
 
 export function loadCosmos(): Promise<GLTF> {
   return new GLTFLoader().loadAsync('/models/cosmos.glb')
@@ -78,8 +84,8 @@ export class UniverseEngine {
   private previous = 0
   /** Running time of the animation, in seconds. */
   private elapsed = 0
-  /** Time of the first frame, in milliseconds. */
-  private entered: number | null = null
+  /** How much of the entrance has played, from 0 to 1. */
+  private entrance = 0
 
   constructor(canvas: HTMLCanvasElement, cosmos: GLTF, events: Events) {
     this.canvas = canvas
@@ -114,6 +120,7 @@ export class UniverseEngine {
   setPaused(paused: boolean) {
     this.paused = paused
     this.previous = 0
+    if (paused) this.entrance = 1
     this.requestFrame()
   }
 
@@ -136,8 +143,8 @@ export class UniverseEngine {
   private readonly drawFrame = (now: number) => {
     this.frame = 0
     if (!this.view) return
-    const entrance = this.enter(now)
     this.advance(now)
+    this.enter()
     const pose = cameraPose(this.view, this.size)
     this.movePlanets(this.view)
     this.moveCamera(pose, this.view.shift)
@@ -149,16 +156,13 @@ export class UniverseEngine {
     })
     this.renderer.render(this.scene, this.camera)
     this.events.onFrame(this.locatePlanets())
-    if (!this.paused || entrance < 1) this.requestFrame()
+    if (!this.paused) this.requestFrame()
   }
 
-  private enter(now: number): number {
-    this.entered ??= now
-    const progress = between(now - this.entered, 0, ENTRANCE)
-    const eased = 1 - (1 - progress) ** 4
+  private enter() {
+    const eased = 1 - (1 - this.entrance) ** 4
     this.model.root.scale.setScalar(mix(0.72, 1, eased))
     this.canvas.style.opacity = String(Math.min(1, eased * 1.4))
-    return progress
   }
 
   private advance(now: number) {
@@ -166,6 +170,7 @@ export class UniverseEngine {
     const step = this.paused ? 0 : sinceLast
     this.previous = now
     this.elapsed += step
+    this.entrance = Math.min(1, this.entrance + step / ENTRANCE)
     this.symbolMotion.restoreSculptedPose()
     this.mixer.update(step)
     this.symbolMotion.rememberSculptedPose()
