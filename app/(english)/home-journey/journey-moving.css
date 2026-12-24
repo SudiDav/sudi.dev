@@ -2,7 +2,7 @@
   .journey:not([data-status='still']) {
     .journey-sky { position: fixed; z-index: 0; inset: 0; display: block; translate: 0 var(--sky-rise, 0); }
     .journey-sky canvas { display: block; width: 100%; height: 100%; }
-    .journey-picture { opacity: var(--names-shown, 1); }
+    .journey-picture { opacity: calc(1 - var(--disc-shown, 0)); }
     &[data-status='alive'] .journey-picture { opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0.6s; }
     .journey-hint { display: inline; }
 
