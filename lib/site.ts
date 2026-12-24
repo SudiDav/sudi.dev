@@ -39,7 +39,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   avatar: '/images/sudi.jpeg',
   email: 'hello@sudi.dev',
   phone: '+243 817 334 881',
-  bio: 'Software engineer in Lubumbashi building applications, connecting systems, and helping teams run reliable software.',
+  bio: 'Systems builder in Lubumbashi. I create applications, connect systems, and help teams run reliable software.',
   location: 'Lubumbashi, DRC',
   website: 'sudi.dev',
   social: {
@@ -49,7 +49,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     instagram: '@sudi_dav',
   },
   seo: {
-    title: 'Sudi M. David — Software Engineer | DevOps & Cloud',
+    title: 'Sudi M. David — Systems builder for the AI era',
     description: 'Sudi M. David builds applications, connects systems, and helps teams improve the software they already use.',
   },
   writingProfile: {
@@ -86,10 +86,10 @@ export async function getLocalizedSiteSettings(locale: SiteLocale): Promise<Site
 
   return {
     ...settings,
-    bio: 'Ingénieur logiciel à Lubumbashi. Je crée des applications, je relie des systèmes et j’aide les équipes à faire fonctionner leurs logiciels de manière fiable.',
+    bio: 'Concepteur de systèmes à Lubumbashi. Je crée des applications, je relie des systèmes et j’aide les équipes à faire fonctionner leurs logiciels de manière fiable.',
     location: 'Lubumbashi, RDC',
     seo: {
-      title: `${settings.displayName} — Ingénieur logiciel | DevOps et cloud`,
+      title: `${settings.displayName} — Concepteur de systèmes à l’ère de l’IA`,
       description: 'Sudi M. David crée des applications, relie des systèmes et aide les équipes à améliorer les logiciels qu’elles utilisent au quotidien.',
     },
   }

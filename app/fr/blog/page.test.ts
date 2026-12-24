@@ -48,12 +48,9 @@ vi.mock('@/components/featured-blog-card', () => ({
   FeaturedBlogCard: ({ post, locale }: { post: { slug: string; title: string }; locale: string }) =>
     createElement('a', { href: `${locale === 'fr' ? '/fr' : ''}/blog/${post.slug}` }, post.title),
 }))
-vi.mock('@/components/tech-badge', () => ({
-  TechBadge: ({ label }: { label: string }) => createElement('span', null, label),
-}))
 
 import FrenchBlogPage, { generateMetadata } from './page'
-import { tagLabel } from '../../(english)/blog/views'
+import { tagLabel } from '@/lib/post-labels'
 import { getPublishedPosts } from '@/lib/content'
 
 describe('French blog index', () => {
@@ -64,19 +61,14 @@ describe('French blog index', () => {
 
     expect(getPublishedPosts).toHaveBeenCalledWith('fr')
     expect(html).toContain('Des réflexions sur les logiciels')
-    expect(html).toContain('Articles récents')
-    expect(html).toContain('href="#all-articles"')
+    expect(html).toContain('Commencez ici')
+    expect(html).toContain('2 articles')
     expect(html).toContain('id="all-articles"')
     expect(html.indexOf('id="all-articles"')).toBeLessThan(html.indexOf('Rechercher des articles'))
     expect(html).toContain('Rechercher des articles')
     expect(html).toContain('Filtrer les articles par catégorie')
     expect(html).toContain('Pratiques')
     expect(html).toContain('Un article en français')
-    expect(html).toContain('Présence')
-    expect(html).toContain('Carrière')
-    expect(html).toContain('Systèmes distribués')
-    expect(html).toContain('Messagerie')
-    expect(html).toContain('Philosophie')
     expect(html).toContain('Vie')
     expect(html).toContain('href="/fr/blog/article-francais"')
     expect(html).toContain('data-newsletter-locale="fr"')

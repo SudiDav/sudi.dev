@@ -31,8 +31,8 @@ function renderPage(locale: 'en' | 'fr' = 'en'): Promise<string> {
 
 describe('about page professional profile', () => {
   it.each([
-    ['en', '/work', 'Software engineer', 'Where I’ve worked'],
-    ['fr', '/fr/work', 'Ingénieur logiciel', 'Mon parcours professionnel'],
+    ['en', '/work', 'Systems builder for the AI era', 'Where I’ve worked'],
+    ['fr', '/fr/work', 'Concepteur de systèmes à l’ère de l’IA', 'Mon parcours professionnel'],
   ] as const)('introduces the engineer and links to work and contact in %s', async (locale, work, role, history) => {
     const html = await renderPage(locale)
     const intro = html.slice(html.indexOf('<main'), html.indexOf('</section>'))
@@ -45,25 +45,27 @@ describe('about page professional profile', () => {
     expect(html.includes('id="contact"')).toBe(true)
     expect(html.includes('href="mailto:')).toBe(true)
     expect(html.includes(`>${history}</h2>`)).toBe(true)
-    expect(html.match(/class="career-stepper-step"/g)).toHaveLength(5)
+    expect(html.match(/class="career-place"/g)).toHaveLength(5)
   })
 
   it('renders the current Almafrica consultancy and corrected employment locations', async () => {
     const html = await renderPage()
 
     expect(html).toContain('Software Engineering Consultant &amp; Entrepreneur')
-    expect(html).toContain('Almafrica · Lubumbashi, DR Congo')
-    expect(html).toContain('IST Africa · Remote, Denmark')
+    const stops = html.match(/<li>(?:(?!<\/li>).)*career-place.*?<\/li>/g) ?? []
+    const placeOf = (company: string) =>
+      stops.find(stop => stop.includes(`>${company}</p>`))?.match(/career-place">([^<]*)</)?.[1]
+    expect(placeOf('Almafrica')).toBe('Lubumbashi, DR Congo')
+    expect(placeOf('IST Africa')).toBe('Remote, Denmark')
+    expect(placeOf('Altech Group')).toBe('Goma, DR Congo (Hybrid)')
     expect(html).toContain('Cloud, DevOps &amp; Software Engineer')
-    expect(html).toContain('Altech Group · Goma, DR Congo (Hybrid)')
-    expect(html).not.toContain('Altech Group · Kigali (Hybrid)')
+    expect(html).not.toContain('Kigali (Hybrid)')
   })
 
   it('includes Coolify and DigitalOcean in the infrastructure skills', async () => {
     const html = await renderPage()
 
-    expect(html).toContain('AWS · DigitalOcean')
-    expect(html).toContain('Cloudflare · Coolify')
+    expect(html).toContain('AWS, DigitalOcean, Cloudflare, Coolify')
   })
 
   it('offers the Congolese phone number as a callable contact link', async () => {
@@ -73,29 +75,20 @@ describe('about page professional profile', () => {
     expect(html).toContain('+243 817 334 881')
   })
 
-  it('shows the cut-out of the configured portrait inside the portrait studio frame', async () => {
+  it('shows the cut-out of the configured portrait in front of its orbits', async () => {
     const html = await renderPage()
 
-    expect(html).toContain('about-portrait-studio')
+    expect(html).toContain('class="about-portrait"')
     expect(html).toContain('%2Fimages%2Fsudi-cutout.webp')
   })
 
-  it('presents the configured portrait as a shallow, keyboard-operable relief', async () => {
-    const html = await renderPage()
-
-    expect(html).toContain('data-portrait-relief')
-    expect(html).toContain('Use arrow keys to change the portrait view')
-  })
-
-  it('localizes the About view and portrait controls in French', async () => {
+  it('localizes the About view in French', async () => {
     const html = await renderPage('fr')
 
     expect(html).toContain('À propos')
     expect(html).toContain('Mon parcours professionnel')
-    expect(html).toContain('Aujourd’hui')
-    expect(html).toContain('Utilisez les flèches pour changer la vue du portrait')
-    expect(html).toContain('Réinitialiser la vue du portrait')
-    expect(html).not.toContain('Where I’ve Worked')
-    expect(html).not.toContain('Use arrow keys to change the portrait view')
+    expect(html).toContain('Le paiement a réussi.')
+    expect(html).not.toContain('Where I’ve worked')
+    expect(html).not.toContain('The payment went through.')
   })
 })

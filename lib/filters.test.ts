@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import {
   filterProjects,
   filterPostsByCategory,
-  listBlogPosts,
   searchPosts,
+  selectFeaturedPost,
   PROJECT_CATEGORIES,
   POST_CATEGORIES,
   PROJECT_FILTERS,
@@ -41,11 +41,6 @@ const posts = [
   post('events', 'Event Sourcing in Practice', 'Lessons learned in fintech', 'Architecture'),
 ]
 
-const blogPosts = [
-  { ...post('now', 'Maybe Love Is the Now', 'A reflection on presence', 'Life'), featured: true },
-  { ...post('observability', 'Observability 101', 'A practical guide', 'DevOps'), featured: false },
-]
-
 describe('filterPostsByCategory', () => {
   it('returns everything for All', () => {
     expect(filterPostsByCategory(posts, 'All')).toHaveLength(2)
@@ -60,17 +55,12 @@ describe('filterPostsByCategory', () => {
   })
 })
 
-describe('listBlogPosts', () => {
+describe('selectFeaturedPost', () => {
   it('reserves only the most recently pinned post for the featured slot', () => {
-    const pinned = { ...blogPosts[1], featured: true, featuredAt: '2026-11-19T18:45:00.000Z' }
-    expect(listBlogPosts([blogPosts[0], pinned], 'All', '')).toEqual([blogPosts[0]])
-  })
-  it('includes the featured post when a category is selected', () => {
-    expect(listBlogPosts(blogPosts, 'Life', '')).toEqual([blogPosts[0]])
-  })
-
-  it('keeps the featured post out of the unfiltered pinned list', () => {
-    expect(listBlogPosts(blogPosts, 'All', '')).toEqual([blogPosts[1]])
+    const older = { ...posts[0], featured: true }
+    const pinned = { ...posts[1], featured: true, featuredAt: '2026-11-19T18:45:00.000Z' }
+    expect(selectFeaturedPost([older, pinned])).toEqual(pinned)
+    expect(selectFeaturedPost([pinned, older])).toEqual(pinned)
   })
 })
 

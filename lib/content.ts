@@ -28,7 +28,7 @@ export async function getPosts(): Promise<Post[]> {
       excerpt: data.excerpt,
       date: data.date,
       readingTime: data.readingTime,
-      category: data.category,
+      category: data.category ?? '',
       cover: data.cover,
       featured: Boolean(data.featured),
       featuredAt: typeof data.featuredAt === 'string' ? data.featuredAt : undefined,
@@ -97,6 +97,8 @@ export async function getProjects(locale: SiteLocale = 'en'): Promise<Project[]>
       year: String(data.year),
       description: data.description,
       shortDescription: data.shortDescription,
+      tension: data.tension,
+      balance: data.balance,
       tech: data.tech ?? [],
       category: data.category,
       cover: data.cover ?? '',
@@ -118,6 +120,8 @@ export async function getProjects(locale: SiteLocale = 'en'): Promise<Project[]>
       title: entry.data.title,
       description: entry.data.description,
       shortDescription: entry.data.shortDescription,
+      tension: entry.data.tension,
+      balance: entry.data.balance,
     }]
   })
 }

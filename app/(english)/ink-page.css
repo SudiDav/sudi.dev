@@ -10,11 +10,11 @@
 }
 .ink-page .site-header nav a:hover,
 .ink-page .site-header nav > a:hover {
-  background-color: rgb(255 255 255 / 8%);
-  color: #fff;
+  background-color: var(--ink-hover, rgb(255 255 255 / 8%));
+  color: var(--ink-hover-text, #fff);
 }
 .ink-page .site-header nav a[aria-current='page'] {
-  background-color: rgb(170 195 255 / 14%);
+  background-color: var(--ink-current, rgb(170 195 255 / 14%));
   color: var(--ink-accent);
 }
 .ink-page .site-header nav button,
@@ -24,9 +24,9 @@
   color: var(--ink-link);
 }
 .ink-page .site-header nav button:hover {
-  border-color: rgb(255 255 255 / 35%);
+  border-color: var(--ink-hover-line, rgb(255 255 255 / 35%));
   background-color: var(--ink-raised-hover);
-  color: #fff;
+  color: var(--ink-hover-text, #fff);
 }
 .ink-page .site-header nav button:focus-visible,
 .ink-page .site-header nav [role='group'] a:focus-visible {

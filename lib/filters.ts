@@ -42,11 +42,9 @@ export function selectFeaturedPost(posts: Post[]): Post | undefined {
   }, undefined)
 }
 
-/** Reserve only the selected post for the featured slot on the unfiltered Blog. */
-export function listBlogPosts(posts: Post[], category: string, query: string): Post[] {
-  const featured = category === 'All' && !query.trim() ? selectFeaturedPost(posts) : undefined
-  const candidates = featured ? posts.filter((post) => post.slug !== featured.slug) : posts
-  return searchPosts(filterPostsByCategory(candidates, category), query)
+export function groupPostsByYear(posts: Post[]): { year: string; posts: Post[] }[] {
+  const years = [...new Set(posts.map((post) => post.date.slice(0, 4)))]
+  return years.map((year) => ({ year, posts: posts.filter((post) => post.date.startsWith(year)) }))
 }
 
 /**

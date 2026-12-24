@@ -10,8 +10,8 @@ points at -Y here points at the viewer (+Z) in Three.js.
 
 One seamless loop is keyed on every frame: each motion completes a whole
 number of cycles in LOOP_FRAMES, so the clip repeats without a seam. Node
-names are the contract with components/world/world-model.ts,
-components/logo-3d.ts and lib/cosmos-model.test.ts.
+names are the contract with components/universe/universe-model.ts
+and lib/cosmos-model.test.ts.
 
 shortcut: the exporter's output bytes vary slightly between runs (internal
 ordering), so a rebuild shows a binary diff even when nothing changed;
@@ -33,7 +33,7 @@ LOGO = json.loads(pathlib.Path(__file__).with_name('logo-mark.json').read_text()
 FPS = 12
 LOOP_FRAMES = 48 * FPS
 TAU = math.tau
-LOGO_TALL = 2.2  # height of the S at the centre; world-model.ts anchors its label to the base
+LOGO_TALL = 2.2  # height of the S at the centre
 SECTORS = {
     # id: (colour, body radius)
     'emotion': ('#E86A92', 0.24),

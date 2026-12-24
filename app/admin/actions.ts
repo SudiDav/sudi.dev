@@ -173,7 +173,7 @@ export async function addProject(
         cover: input.cover.trim(),
         logo: input.logo?.trim() || undefined,
         links: { github: input.githubUrl?.trim(), live: input.liveUrl?.trim() },
-        body: input.body?.trim() || description,
+        body: input.body?.trim() ?? '',
       },
       `content: add project ${slug}`,
     )
@@ -212,13 +212,14 @@ export async function editProject(
         cover: input.cover.trim(),
         ...(input.logo !== undefined && { logo: input.logo.trim() || undefined }),
         links: { github: input.githubUrl?.trim(), live: input.liveUrl?.trim() },
-        body: input.body?.trim() || description,
+        body: input.body?.trim() ?? '',
       },
       `content: update project ${slug}`,
       expectedVersion,
     )
     revalidatePath('/admin/projects')
     revalidatePath('/work')
+    revalidatePath(`/work/${slug}`)
     revalidatePath('/')
     return { ok: true, publish }
   } catch (error) {

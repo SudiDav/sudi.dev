@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { Color } from 'three'
 import { describe, expect, it } from 'vitest'
-import { WORLD_SECTORS } from '@/components/world/world-data'
+import { PLANETS } from '@/components/universe/planets'
 
 /** The JSON chunk of a model in public/models, built by the scripts in tools/blender. */
 function readGlb(name = 'cosmos.glb') {
@@ -68,7 +68,7 @@ describe('Blender cosmos model', () => {
 
   it('holds the yin-yang, the centred S, the five planets, the galaxy and a starfield', () => {
     expect(names).toEqual(expect.arrayContaining(['YinYang', 'YinYangRim', 'Logo', 'LogoTop', 'LogoBottom', 'Galaxy', 'Starfield', 'FarGalaxies']))
-    for (const sector of WORLD_SECTORS) expect(names).toContain(`Planet_${sector.id}`)
+    for (const planet of PLANETS) expect(names).toContain(`Planet_${planet.id}`)
     expect(glb.materials.map(material => material.name)).toEqual(expect.arrayContaining(['Yin', 'Yang', 'Accent', 'Logo']))
     for (const name of ['Galaxy', 'Starfield', 'FarGalaxies']) expect(glb.meshes.find(mesh => mesh.name === name)?.primitives[0].mode).toBe(0)
   })
@@ -109,7 +109,7 @@ describe('Blender cosmos model', () => {
     for (const name of ['YinYangSpin', 'LogoSpin', 'Galaxy']) expect(animated).toContain(name)
     // Full turns sampled sparsely collapse to no motion; every frame must be keyed.
     for (const sampler of loop.samplers) expect(glb.accessors[sampler.input].count).toBeGreaterThan(500)
-    for (const name of ['YinYang', 'Logo', ...WORLD_SECTORS.map(s => `Planet_${s.id}`)]) expect(animated).not.toContain(name)
+    for (const name of ['YinYang', 'Logo', ...PLANETS.map(s => `Planet_${s.id}`)]) expect(animated).not.toContain(name)
   })
 })
 

@@ -28,8 +28,8 @@ describe('public site header navigation', () => {
   })
 
   it.each([
-    ['en', '/blog/maybe-love-is-the-now', 'fr', '/fr/blog/maybe-love-is-the-now', 'Français', 'English', 'Language', 'Switch to light mode'],
-    ['fr', '/fr/blog/maybe-love-is-the-now', 'en', '/blog/maybe-love-is-the-now', 'English', 'Français', 'Langue', 'Activer le mode clair'],
+    ['en', '/blog/maybe-love-is-the-now', 'fr', '/fr/blog/maybe-love-is-the-now', 'Français', 'English', 'Language', 'Switch to day'],
+    ['fr', '/fr/blog/maybe-love-is-the-now', 'en', '/blog/maybe-love-is-the-now', 'English', 'Français', 'Langue', 'Passer au jour'],
   ] as const)('shows text languages before the %s theme button and links to the paired article', (locale, path, otherLocale, target, name, current, groupLabel, themeLabel) => {
     vi.mocked(usePathname).mockReturnValue(path)
     const header = renderToStaticMarkup(createElement<{ locale: typeof locale }>(SiteHeader, { locale }))
@@ -46,7 +46,7 @@ describe('public site header navigation', () => {
     const theme = header.slice(header.indexOf(group) + group.length).match(/^<button\b.*?<\/button>/)?.[0] ?? ''
     expect(theme).toContain(`aria-label="${themeLabel}"`)
     expect(theme.match(/<svg\b/g)).toHaveLength(1)
-    expect(theme).toContain('lucide-sun')
+    expect(theme).toContain('viewBox="-12 -12 24 24"')
   })
 
   it('uses the translated blog index when the article has no translation', () => {

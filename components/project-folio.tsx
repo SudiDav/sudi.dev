@@ -10,6 +10,8 @@ export type ProjectFolioProps = {
   presentation?: ProjectFolioPresentation
   logo?: string
   sizes?: string
+  /** 'eager' for artwork at the top of a page, so it is not loaded late. */
+  loading?: 'eager' | 'lazy'
 }
 
 export function ProjectFolio({
@@ -19,6 +21,7 @@ export function ProjectFolio({
   presentation = 'cover',
   logo,
   sizes,
+  loading,
 }: ProjectFolioProps) {
   if (presentation === 'rendered-folio' && src) {
     return (
@@ -28,6 +31,7 @@ export function ProjectFolio({
           alt={alt}
           fill
           sizes={sizes}
+          loading={loading}
           className="project-folio-rendered-artwork"
         />
       </div>
@@ -40,7 +44,7 @@ export function ProjectFolio({
         <div className="project-folio-pages" aria-hidden="true" />
         <div className="project-folio-face">
           {src ? (
-            <Image src={src} alt={alt} fill sizes={sizes} className="project-folio-image" />
+            <Image src={src} alt={alt} fill sizes={sizes} loading={loading} className="project-folio-image" />
           ) : (
             <div className="project-folio-fallback">
               <span className="project-folio-fallback-title">{title}</span>

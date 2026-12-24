@@ -109,8 +109,8 @@ describe.skipIf(!base)('public French version', () => {
       expect(html).toContain('hello@sudi.dev')
       expect(html).not.toMatch(/<a [^>]*id="contact"[^>]*href="mailto:|<a [^>]*href="mailto:[^>]*id="contact"/)
       expect(html).toContain('id="contact"')
-      expect(html).toContain('world-canvas')
-      expect(html).toContain('world-fallback')
+      expect(html).toContain('journey-sky')
+      expect(html).toContain('journey-picture')
     }
   }, 20000)
 })

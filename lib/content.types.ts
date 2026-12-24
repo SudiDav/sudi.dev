@@ -38,6 +38,10 @@ export type Project = {
   // page's cards — the design's own override, not a truncation. Optional: only
   // the three projects the homepage features need one.
   shortDescription?: string
+  /** What made the work hard, shown first on the project's story page. */
+  tension?: string
+  /** What settled it, shown beside the tension. */
+  balance?: string
   tech: string[]
   category: string // "Web Apps" | "CLI Tools" | "Libraries" | "Open Source"
   cover: string

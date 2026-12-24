@@ -1,92 +1,127 @@
-/**
- * Theme preference: an explicit choice, or follow the OS.
- *
- * "system" is a real third state, not the absence of a choice — once someone
- * picks dark or light there has to be a way back to following the OS, which a
- * two-state toggle cannot express.
- */
-export type ThemePreference = 'light' | 'dark' | 'system'
+import { CENTRE } from './map'
+import { isSunUp, sunHeight, SUNRISE_HEIGHT } from './sun'
+
+export type ThemeMode = 'light' | 'dark' | 'balance'
+export type ThemePreference = ThemeMode | 'system'
 
 export const THEME_STORAGE_KEY = 'theme'
 
-/** Applied to <html>: `.light` for the public site, `.dark-admin` for the admin. */
+/** Class on <html> while the public site is light. */
 export const LIGHT_CLASS = 'light'
+/** Class on <html> while the admin is dark. */
 export const DARK_ADMIN_CLASS = 'dark-admin'
+/** How often an open page checks the sun, in milliseconds. */
+const SUN_CHECK_INTERVAL = 60_000
+/** Height of the sun when the horizon glows most, in degrees. */
+const GLOW_HEIGHT = 1
+/** Distance from that height at which the glow is gone, in degrees. */
+const GLOW_RANGE = 14
 
-/**
- * Runs before first paint, inlined in <head>.
- *
- * It has to be a string rather than an imported function: anything bundled runs
- * after hydration, by which point the wrong theme has already been painted.
- *
- * The admin inverts: its default is light (the design's only admin frames), so
- * `.dark-admin` is added when resolving to dark, while the public site defaults
- * to dark and adds `.light`.
- */
+/** The mode each press of the public theme button leads to. */
+export const NEXT_MODE: Record<ThemeMode, ThemeMode> = { dark: 'light', light: 'balance', balance: 'dark' }
+
+/** Inlined in <head> so the right theme is set before first paint. */
 export const themeBootstrapScript = `
 (function () {
-  try {
-    var stored = localStorage.getItem('${THEME_STORAGE_KEY}');
-    var pref = stored === 'light' || stored === 'dark' ? stored : 'system';
-    var resolved =
-      pref === 'system'
-        ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-        : pref;
-    var root = document.documentElement;
-    root.classList.toggle('${LIGHT_CLASS}', resolved === 'light');
-    root.classList.toggle('${DARK_ADMIN_CLASS}', resolved === 'dark');
-  } catch (e) {}
+  var stored;
+  try { stored = localStorage.getItem('${THEME_STORAGE_KEY}'); } catch (e) {}
+  var choice = stored === 'light' || stored === 'dark' || stored === 'balance' ? stored : 'system';
+  var light = choice === 'light';
+  if (choice === 'balance') light = (${sunHeight.toString()})(Date.now(), ${CENTRE.join(', ')}) > ${SUNRISE_HEIGHT};
+  if (choice === 'system') light = window.matchMedia('(prefers-color-scheme: light)').matches;
+  var root = document.documentElement;
+  root.dataset.themeChoice = choice;
+  root.classList.toggle('${LIGHT_CLASS}', light);
+  root.classList.toggle('${DARK_ADMIN_CLASS}', !light);
 })();
 `
 
+function toPreference(stored: string | null | undefined): ThemePreference {
+  return stored === 'light' || stored === 'dark' || stored === 'balance' ? stored : 'system'
+}
+
 export function readPreference(): ThemePreference {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY)
-    return stored === 'light' || stored === 'dark' ? stored : 'system'
-  } catch {
-    return 'system'
-  }
+  return toPreference(document.documentElement.dataset.themeChoice)
 }
 
-export function resolveTheme(preference: ThemePreference): 'light' | 'dark' {
-  if (preference !== 'system') return preference
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+export function readMode(): ThemeMode {
+  if (readPreference() === 'balance') return 'balance'
+  return isPaintedLight() ? 'light' : 'dark'
 }
 
-/**
- * Apply a preference and persist it.
- *
- * Transitions are suppressed for one frame around the swap: flipping the colour
- * custom properties under every element at once leaves anything mid
- * `transition-colors` interpolating from its old value, and elements that
- * already existed can wedge partway.
- */
-export function applyPreference(preference: ThemePreference) {
+export function isSunUpInLubumbashi(): boolean {
+  return isSunUp(Date.now(), ...CENTRE)
+}
+
+function isPaintedLight(): boolean {
+  return document.documentElement.classList.contains(LIGHT_CLASS)
+}
+
+function shouldBeLight(preference: ThemePreference): boolean {
+  if (preference === 'balance') return isSunUpInLubumbashi()
+  if (preference === 'system') return window.matchMedia('(prefers-color-scheme: light)').matches
+  return preference === 'light'
+}
+
+function paintGlow(preference: ThemePreference) {
+  const distance = Math.abs(sunHeight(Date.now(), ...CENTRE) - GLOW_HEIGHT)
+  const glow = preference === 'balance' ? Math.max(0, 1 - distance / GLOW_RANGE) : 0
+  document.documentElement.style.setProperty('--dusk', glow.toFixed(2))
+}
+
+function paint(preference: ThemePreference) {
   const root = document.documentElement
-  const resolved = resolveTheme(preference)
+  const light = shouldBeLight(preference)
 
   root.classList.add('theme-switching')
-  root.classList.toggle(LIGHT_CLASS, resolved === 'light')
-  root.classList.toggle(DARK_ADMIN_CLASS, resolved === 'dark')
-
-  try {
-    if (preference === 'system') localStorage.removeItem(THEME_STORAGE_KEY)
-    else localStorage.setItem(THEME_STORAGE_KEY, preference)
-  } catch {
-    // A blocked localStorage should not stop the theme from applying.
-  }
+  root.dataset.themeChoice = preference
+  root.classList.toggle(LIGHT_CLASS, light)
+  root.classList.toggle(DARK_ADMIN_CLASS, !light)
+  paintGlow(preference)
 
   requestAnimationFrame(() => {
     requestAnimationFrame(() => root.classList.remove('theme-switching'))
   })
 }
 
-/**
- * Keep the page in step with the OS while the preference is "system".
- * Returns an unsubscribe function.
- */
-export function watchSystemTheme(onChange: () => void): () => void {
-  const query = window.matchMedia('(prefers-color-scheme: light)')
-  query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
+function save(preference: ThemePreference) {
+  try {
+    if (preference === 'system') localStorage.removeItem(THEME_STORAGE_KEY)
+    else localStorage.setItem(THEME_STORAGE_KEY, preference)
+  } catch {
+    return
+  }
+}
+
+export function applyPreference(preference: ThemePreference) {
+  paint(preference)
+  save(preference)
+}
+
+export function subscribeToTheme(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme-choice'] })
+  return () => observer.disconnect()
+}
+
+export function keepThemeCurrent(): () => void {
+  const deviceTheme = window.matchMedia('(prefers-color-scheme: light)')
+  const repaintIfChanged = () => {
+    const preference = readPreference()
+    if (shouldBeLight(preference) !== isPaintedLight()) paint(preference)
+    else paintGlow(preference)
+  }
+  const followOtherTab = (event: StorageEvent) => {
+    if (event.key === THEME_STORAGE_KEY) paint(toPreference(event.newValue))
+  }
+
+  repaintIfChanged()
+  const timer = setInterval(repaintIfChanged, SUN_CHECK_INTERVAL)
+  deviceTheme.addEventListener('change', repaintIfChanged)
+  window.addEventListener('storage', followOtherTab)
+  return () => {
+    clearInterval(timer)
+    deviceTheme.removeEventListener('change', repaintIfChanged)
+    window.removeEventListener('storage', followOtherTab)
+  }
 }

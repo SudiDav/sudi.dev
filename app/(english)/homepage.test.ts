@@ -35,7 +35,7 @@ describe.each([
     const stream = await renderToReadableStream(await page())
     await stream.allReady
     markup = await new Response(stream).text()
-    const sceneStart = markup.indexOf('class="portfolio-world"')
+    const sceneStart = markup.indexOf('class="journey-picture"')
     expect(sceneStart).toBeGreaterThan(0)
     intro = markup.slice(0, sceneStart)
   })
@@ -48,22 +48,21 @@ describe.each([
     const { displayName } = await site.getSettings()
     expect(intro.match(/<h1[ >]/g)).toHaveLength(1)
     expect(intro.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1]).toBe(displayName)
-    expect(intro.includes(locale === 'fr' ? 'Ingénieur logiciel' : 'Software engineer')).toBe(true)
+    expect(intro.includes(locale === 'fr' ? 'Concepteur de systèmes à l’ère de l’IA' : 'Systems builder for the AI era')).toBe(true)
   })
 
-  it('links three illustrated projects to their matching Work entries', () => {
+  it('links three illustrated projects to their stories', () => {
     const prefix = locale === 'fr' ? '/fr' : ''
     const section = markup.slice(markup.indexOf('id="featured-projects"'), markup.indexOf('id="portfolio"'))
     expect(section.match(/<img\b/g)).toHaveLength(3)
-    const anchors = [...section.matchAll(/href="([^"]*\/work#[^"]+)"/g)].map(match => match[1])
-    expect(anchors).toEqual(['almafrica', 'bcash-trivia-engine', 'ist-school-management'].map(slug => `${prefix}/work#${slug}`))
+    const anchors = [...section.matchAll(/href="([^"]*\/work\/[^"]+)"/g)].map(match => match[1])
+    expect(anchors).toEqual(['almafrica', 'bcash-trivia-engine', 'ist-school-management'].map(slug => `${prefix}/work/${slug}`))
   })
 
-  it('shows the portrait before the puzzle and links to the profile and latest writing', () => {
+  it('shows the portrait and links to the profile and latest writing', () => {
     const prefix = locale === 'fr' ? '/fr' : ''
     const profile = markup.slice(markup.indexOf('id="portfolio"'), markup.indexOf('</main>'))
-    expect(profile.includes('portrait-puzzle__board')).toBe(false)
-    expect(profile.includes(locale === 'fr' ? 'Jouer au puzzle' : 'Play puzzle')).toBe(true)
+    expect(profile.includes('sudi-cutout.webp')).toBe(true)
     expect(profile.includes(`href="${prefix}/about"`)).toBe(true)
     expect(profile.match(/href="(?:\/fr)?\/blog\//g)).toHaveLength(4)
   })

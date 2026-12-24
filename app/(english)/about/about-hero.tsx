@@ -2,23 +2,19 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Mail } from 'lucide-react'
 import { LocationBadge } from '@/components/location-badge'
-import { PortraitRelief } from '@/components/portrait-relief'
-import portraitReliefManifest from '@/components/portrait-relief-manifest.json'
 import { localePath, type SiteLocale } from '@/lib/locale'
-import './about-hero.css'
-
-const PORTRAIT_CUTOUT = '/images/sudi-cutout.webp'
+import { DRAWN_PORTRAIT } from '@/lib/portrait'
 
 const INTRO = {
   en: {
-    role: 'Software engineer & consultant',
+    role: 'Systems builder for the AI era',
     bio: 'I build software for banks, schools and agricultural businesses. I also help teams deploy and run it in the cloud.',
     available: 'Available for work',
     contact: 'Get in touch',
     work: 'View my work',
   },
   fr: {
-    role: 'Ingénieur logiciel et consultant',
+    role: 'Concepteur de systèmes à l’ère de l’IA',
     bio: 'Je développe des logiciels pour les banques, les écoles et les entreprises agricoles. J’aide aussi les équipes à les déployer et à les exploiter dans le cloud.',
     available: 'Disponible pour de nouveaux projets',
     contact: 'Me contacter',
@@ -35,75 +31,59 @@ type AboutHeroProps = {
 
 export function AboutHero({ locale, name, location, portraitSrc }: AboutHeroProps) {
   const copy = INTRO[locale]
-  const hasRelief = portraitSrc === portraitReliefManifest.source
-  const sizes = '(max-width: 767px) 224px, (min-width: 1120px) 380px, 34vw'
-
+  const french = locale === 'fr'
   return (
-    <section className="about-portrait-studio ink-band" aria-labelledby="profile-name">
-      <div className="about-shell about-hero">
-        <div className="about-hero__copy">
-          <p className="about-hero__path" aria-hidden="true">
-            <span>~</span> / <span>{locale === 'fr' ? 'à-propos' : 'about'}</span>
-          </p>
+    <section className="about-intro ink-band" aria-labelledby="profile-name">
+      <div className="sky-shell about-hero">
+        <div className="about-hero-text">
+          <nav className="sky-path" aria-label={french ? 'Fil d’Ariane' : 'Breadcrumb'}>
+            <Link href={localePath(locale, '/')} aria-label={french ? 'Accueil' : 'Home'}>~</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{french ? 'à-propos' : 'about'}</span>
+          </nav>
           <h1 id="profile-name">{name}</h1>
-          <p className="about-hero__role">{copy.role}</p>
-          <p className="about-hero__intro">{copy.bio}</p>
-          <div className="about-hero__meta">
-            <span className="about-hero__available">{copy.available}</span>
+          <p className="about-role">{copy.role}</p>
+          <p className="about-summary">{copy.bio}</p>
+          <div className="about-facts">
+            <span className="about-available">{copy.available}</span>
             <LocationBadge location={location} locale={locale} />
           </div>
-          <div className="about-hero__actions">
-            <a className="about-primary" href="#contact">
-              <Mail size={17} aria-hidden="true" />
-              {copy.contact}
-            </a>
-            <Link href={localePath(locale, '/work')} className="about-work-link">
-              {copy.work}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
+          <div className="about-actions">
+            <a className="sky-button" href="#contact"><Mail size={17} aria-hidden="true" />{copy.contact}</a>
+            <Link href={localePath(locale, '/work')} className="sky-link">{copy.work}<ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
         </div>
-
-        <div className="about-portrait-studio__opening">
-          {hasRelief && <PortraitOrbits />}
-          <div className="about-hero__portrait">
-            {hasRelief ? (
-              <PortraitRelief
-                key={portraitSrc}
-                src={portraitSrc}
-                stillSrc={PORTRAIT_CUTOUT}
-                alt={name}
-                expectedSourceSha256={portraitReliefManifest.sourceSha256}
-                locale={locale}
-                sizes={sizes}
-              />
-            ) : (
-              <Image src={portraitSrc} alt={name} fill sizes={sizes} className="about-hero__photo" loading="eager" />
-            )}
-          </div>
-        </div>
+        <Portrait src={portraitSrc} name={name} />
       </div>
     </section>
   )
 }
 
-/** A still echo of the small solar system on the homepage. */
+function Portrait({ src, name }: { src: string; name: string }) {
+  const sizes = '(max-width: 704px) 240px, 432px'
+  if (src !== DRAWN_PORTRAIT.photo) {
+    return <Image src={src} alt={name} width={432} height={576} sizes={sizes} className="about-photo" loading="eager" />
+  }
+  return (
+    <div className="about-portrait">
+      <PortraitOrbits />
+      <Image src={DRAWN_PORTRAIT.cutout} alt={name} width={1152} height={1152} sizes={sizes} loading="eager" />
+    </div>
+  )
+}
+
 function PortraitOrbits() {
   return (
-    <svg className="about-orbits" viewBox="0 0 620 560" fill="none" aria-hidden="true">
-      <g stroke="currentColor" strokeWidth="1">
-        <circle cx="310" cy="289" r="209" opacity=".26" />
-        <circle cx="310" cy="289" r="265" opacity=".13" />
-        <ellipse cx="310" cy="289" rx="324" ry="100" transform="rotate(-27 310 289)" opacity=".28" />
+    <svg viewBox="0 0 600 560" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <ellipse cx="300" cy="250" rx="285" ry="118" transform="rotate(-16 300 250)" opacity=".5" />
+        <ellipse cx="300" cy="250" rx="235" ry="190" opacity=".3" />
+        <ellipse cx="300" cy="250" rx="280" ry="96" transform="rotate(22 300 250)" opacity=".28" />
       </g>
-      <g fill="currentColor">
-        <circle cx="153" cy="151" r="4" />
-        <circle cx="153" cy="151" r="9" opacity=".16" />
-        <circle cx="520" cy="127" r="3" />
-        <circle cx="564" cy="213" r="5" />
-        <circle cx="564" cy="213" r="12" opacity=".14" />
-        <circle cx="67" cy="395" r="3" />
-      </g>
+      <circle cx="42" cy="318" r="9" fill="#e9c46a" />
+      <circle cx="547" cy="168" r="11" fill="#b58be0" />
+      <circle cx="530" cy="352" r="7" fill="#7fd1c7" />
+      <circle cx="92" cy="122" r="7" fill="#e58aa8" />
     </svg>
   )
 }
