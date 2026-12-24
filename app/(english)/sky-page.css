@@ -1,3 +1,11 @@
+@property --dusk {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:root { transition: --dusk 0.8s; }
+
 .sky-page {
   --bg-primary: #0f1b2d;
   --bg-secondary: #17263d;
@@ -43,6 +51,7 @@
 .ink-page.sky-page .ink-band {
   background-color: var(--ink);
   background-image:
+    radial-gradient(ellipse 70% 90% at 50% 108%, rgb(255 150 90 / calc(var(--dusk, 0) * 45%)), transparent 70%),
     radial-gradient(ellipse at 76% 22%, var(--sky-light), transparent 45%),
     linear-gradient(115deg, var(--ink), var(--ink-deep) 72%, var(--ink));
 }

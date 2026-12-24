@@ -29,13 +29,13 @@
 }
 .work-project-meta span:first-child { color: var(--sky-link); }
 
-.work-project-body h2 {
+.work-project-title {
   color: var(--text-primary);
   font: 650 1.25rem/1.25 var(--font-display);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.work-project-card a:hover h2 { color: var(--sky-link); }
+.work-project-card a:hover .work-project-title { color: var(--sky-link); }
 .work-project-body .sky-link { margin-top: auto; }
 
 .project-artwork .project-folio-stage { transition: translate 0.25s; }
@@ -54,7 +54,7 @@
     align-items: center;
     gap: clamp(1.5rem, 3.5vw, 3.5rem);
   }
-  .work-project-card--lead h2 {
+  .work-project-card--lead .work-project-title {
     margin-block: 0.5rem 0.75rem;
     font-size: clamp(1.75rem, 3vw, 2.5rem);
     letter-spacing: -0.04em;

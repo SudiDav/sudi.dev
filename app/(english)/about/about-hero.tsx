@@ -3,8 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, Mail } from 'lucide-react'
 import { LocationBadge } from '@/components/location-badge'
 import { localePath, type SiteLocale } from '@/lib/locale'
-
-const DRAWN_PORTRAIT = { photo: '/images/sudi.jpeg', cutout: '/images/sudi-cutout.webp' }
+import { DRAWN_PORTRAIT } from '@/lib/portrait'
 
 const INTRO = {
   en: {

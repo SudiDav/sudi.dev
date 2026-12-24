@@ -64,4 +64,3 @@
   font-weight: 400;
 }
 .call-edit { cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-.home-world-intro button:focus-visible { outline: 2px solid var(--ink-accent); outline-offset: 4px; }
