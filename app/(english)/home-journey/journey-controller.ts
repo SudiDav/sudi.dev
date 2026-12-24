@@ -87,7 +87,8 @@ export class JourneyController {
   private async loadUniverse() {
     this.hasRequestedUniverse = true
     try {
-      const { loadCosmos, UniverseEngine } = await import('@/components/universe/universe-engine')
+      const { canDrawUniverse, loadCosmos, UniverseEngine } = await import('@/components/universe/universe-engine')
+      if (!canDrawUniverse()) return this.standStill()
       const cosmos = await loadCosmos()
       if (this.listeners.signal.aborted) return
       this.universe = new UniverseEngine(this.canvas, cosmos, { onFrame: this.placeNames, onUnavailable: this.standStill })
