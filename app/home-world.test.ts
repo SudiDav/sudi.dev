@@ -1,18 +1,15 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { PortfolioWorld } from '@/components/world/portfolio-world'
+import { OpeningScene } from '@/app/(english)/home-journey/opening-scene'
+import { getLocalizedSiteSettings } from '@/lib/site'
 
-const markup = renderToStaticMarkup(createElement(PortfolioWorld))
-
-describe('home orbit gallery room art', () => {
-  it('keeps the architectural room behind the live transparent sculpture', () => {
-    expect(markup).toContain('home-orbit-room')
-    expect(markup).toContain('world-canvas')
-  })
-
-  it('shows the complete room still while WebGL is unavailable or loading', () => {
-    expect(markup).toContain('home-orbit-still')
-    expect(markup).toContain('world-fallback')
+describe('home universe picture', () => {
+  it('shows the complete universe still while WebGL is unavailable or loading', async () => {
+    const settings = await getLocalizedSiteSettings('en')
+    const markup = renderToStaticMarkup(createElement(OpeningScene, { locale: 'en', settings, projects: [] }))
+    expect(markup).toContain('universe-night')
+    expect(markup).toContain('universe-day')
+    expect(markup).toContain('Yin-yang sculpture above the S mark, circled by five planets')
   })
 })
