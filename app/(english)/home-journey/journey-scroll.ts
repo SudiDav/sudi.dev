@@ -18,7 +18,7 @@ type OpeningLayout = {
   styles: Record<string, string>
 }
 
-const TURNING_FROM = 0.1
+const TURNING_FROM = 0.2
 const SPLIT_FROM = 0.66
 
 function openingPart(progress: number): OpeningLayout['part'] {

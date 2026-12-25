@@ -75,7 +75,7 @@
     .journey-orbit .journey-pin::before {
       position: absolute;
       inset: 0 auto 0 0;
-      width: calc(var(--journey-edge) + 30rem);
+      width: calc(var(--journey-edge) + min(26rem, 40%) + 4rem);
       background: linear-gradient(90deg, rgb(var(--orbit-shade) / 96%) calc(100% - 14rem), transparent);
       content: '';
     }
