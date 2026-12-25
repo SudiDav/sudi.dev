@@ -111,16 +111,11 @@
   box-shadow: 0 2px 5px rgb(0 0 0 / 22%);
 }
 
-.project-folio-logo img {
-  object-fit: contain;
-}
-
 .project-folio-stage--rendered {
   z-index: 1;
 }
 
 .project-folio-rendered-artwork {
   overflow: visible;
-  object-fit: contain;
   filter: drop-shadow(0 6px 7px rgb(0 0 0 / 20%));
 }

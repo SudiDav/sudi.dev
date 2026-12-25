@@ -67,6 +67,7 @@ function PortraitStudio({ avatar, name }: { avatar: string; name: string }) {
         fill
         sizes="(max-width: 704px) 304px, 380px"
         className={isDrawn ? 'home-portrait' : 'home-photo'}
+        style={{ objectFit: isDrawn ? 'contain' : 'cover' }}
       />
     </div>
   )

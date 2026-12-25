@@ -19,6 +19,9 @@ const LANGUAGES = [
   { locale: 'fr', name: 'Français' },
 ] as const
 
+/** Width from which the links stand in the bar and the phone menu is gone; same as Tailwind's `md`. */
+const WIDE_SCREEN = '(min-width: 48rem)'
+
 const languageSegment = 'grid h-7 w-9 place-items-center rounded-full'
 
 /**
@@ -47,8 +50,11 @@ export function SiteHeader({ locale = 'en', languagePath }: {
       setOpenForPath(null)
       menuButton.current?.focus()
     }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
+    const listeners = new AbortController()
+    const { signal } = listeners
+    document.addEventListener('keydown', closeOnEscape, { signal })
+    window.matchMedia(WIDE_SCREEN).addEventListener('change', () => setOpenForPath(null), { signal })
+    return () => listeners.abort()
   }, [menuOpen])
 
   const otherLocale = french ? 'en' : 'fr'

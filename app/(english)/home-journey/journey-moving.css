@@ -1,5 +1,5 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 22rem) {
-  .home-page:has(.journey:not([data-status='still'])) .site-header { border-color: transparent; background: none; }
+  .home-page:has(.journey:not([data-status='still'])) .returning-menu:not([data-back], :has([aria-expanded='true'])) .site-header { border-color: transparent; background-color: transparent; }
 
   .journey:not([data-status='still']) {
     .journey-sky { position: fixed; z-index: 0; inset: 0; display: block; translate: 0 var(--sky-rise, 0); }
