@@ -45,7 +45,7 @@
       white-space: nowrap;
     }
     &:not([data-scene='intro']) .journey-turn { visibility: hidden; }
-    &[data-status='alive'][data-scene='intro'] .journey-opening .journey-pin { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    &[data-status='alive'][data-scene='intro'] .journey-opening .journey-pin { cursor: grab; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
     &[data-status='alive'] .journey-opening[data-turning] .journey-pin { cursor: grabbing; }
     .journey-opening .journey-words { cursor: auto; -webkit-user-select: text; user-select: text; }
 
@@ -134,8 +134,8 @@
     }
 
     @media (max-width: 44rem) {
-      .journey-pause,
-      .journey-turn { top: 5.5rem; bottom: auto; }
+      .journey-pause { top: 5.5rem; bottom: auto; }
+      .journey-turn { right: clamp(1rem, 5vw, 5rem); bottom: 1.25rem; }
       .journey-names { display: none; }
       .journey-side { inset-inline: clamp(1rem, 5vw, 5rem); width: auto; }
       .journey-side--improve { bottom: 3.5vh; }

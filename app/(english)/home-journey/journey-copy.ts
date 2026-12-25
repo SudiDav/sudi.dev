@@ -38,8 +38,8 @@ export const JOURNEY_COPY = {
     planets: 'Planètes',
     pause: 'Mettre l’animation en pause',
     resume: 'Reprendre l’animation',
-    turn: 'Glissez pour tourner',
-    turnLabel: 'Glissez pour tourner le yin et le yang, ou utilisez les flèches du clavier',
+    turn: 'Faites tourner',
+    turnLabel: 'Faites tourner le yin et le yang, en glissant ou avec les flèches du clavier',
   },
 }
 

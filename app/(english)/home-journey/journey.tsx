@@ -31,6 +31,7 @@ export function Journey({ locale, children }: { locale: SiteLocale; children: Re
   }
 
   function turnWithKeys(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     const turn = turnForKey(event.key)
     if (!turn && event.key !== 'Home') return
     event.preventDefault()

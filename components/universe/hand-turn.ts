@@ -8,6 +8,7 @@ export type Turn = {
 }
 
 const FULL_TURN = Math.PI * 2
+const HALF_TURN = Math.PI
 /** Tilt that shows the system from almost straight above, in radians. */
 const HIGHEST_VIEW = -0.7
 /** Tilt that shows the system from almost level with it, in radians. */
@@ -22,9 +23,12 @@ export class HandTurn {
   private readonly shown: Turn = { yaw: 0, pitch: 0 }
   private readonly fromCentre = new THREE.Vector3()
   private readonly direction = new THREE.Spherical()
+  /** How much of the turn reaches the camera, from 0 to 1. */
+  private share = 1
 
   turnBy({ yaw, pitch }: Turn) {
     this.wanted.yaw += yaw
+    if (this.share < 1) this.wanted.yaw = Math.min(HALF_TURN, Math.max(-HALF_TURN, this.wanted.yaw))
     this.wanted.pitch = Math.min(LOWEST_VIEW, Math.max(HIGHEST_VIEW, this.wanted.pitch + pitch))
   }
 
@@ -44,6 +48,7 @@ export class HandTurn {
   }
 
   moveAround(camera: THREE.Vector3, centre: THREE.Vector3, share: number) {
+    this.share = share
     if (share === 1) this.forgetFullTurns()
     this.direction.setFromVector3(this.fromCentre.copy(camera).sub(centre))
     this.direction.theta += this.shown.yaw * share

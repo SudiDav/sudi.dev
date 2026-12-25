@@ -29,7 +29,8 @@ export function turnByDragging({ stage, signal, canTurn, onTurn }: TurnInput) {
   let hand: { id: number; x: number; y: number } | null = null
 
   function grab(event: PointerEvent) {
-    if (hand || event.button !== 0 || startsOnContent(event) || !canTurn()) return
+    const isPlainPress = event.button === 0 && !event.ctrlKey
+    if (hand || !isPlainPress || startsOnContent(event) || !canTurn()) return
     hand = { id: event.pointerId, x: event.clientX, y: event.clientY }
     stage.setPointerCapture(event.pointerId)
     stage.toggleAttribute('data-turning', true)
@@ -37,6 +38,7 @@ export function turnByDragging({ stage, signal, canTurn, onTurn }: TurnInput) {
 
   function drag(event: PointerEvent) {
     if (event.pointerId !== hand?.id) return
+    if (event.buttons === 0) return release(event)
     const perPixel = DRAG_ACROSS / Math.min(window.innerWidth, window.innerHeight)
     onTurn({ yaw: (hand.x - event.clientX) * perPixel, pitch: (hand.y - event.clientY) * perPixel })
     hand = { id: event.pointerId, x: event.clientX, y: event.clientY }
@@ -52,6 +54,7 @@ export function turnByDragging({ stage, signal, canTurn, onTurn }: TurnInput) {
   stage.addEventListener('pointermove', drag, { signal })
   stage.addEventListener('pointerup', release, { signal })
   stage.addEventListener('pointercancel', release, { signal })
+  stage.addEventListener('lostpointercapture', release, { signal })
 }
 
 export function turnForKey(key: string): Turn | null {
