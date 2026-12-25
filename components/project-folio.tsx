@@ -33,6 +33,7 @@ export function ProjectFolio({
           sizes={sizes}
           loading={loading}
           className="project-folio-rendered-artwork"
+          style={{ objectFit: 'contain' }}
         />
       </div>
     )
@@ -53,7 +54,7 @@ export function ProjectFolio({
         </div>
         {logo && (
           <span className="project-folio-logo">
-            <Image src={logo} alt="" fill sizes="96px" />
+            <Image src={logo} alt="" fill sizes="96px" style={{ objectFit: 'contain' }} />
           </span>
         )}
       </div>

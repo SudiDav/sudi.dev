@@ -22,8 +22,8 @@
 .home-studio::after { position: absolute; inset: 6% -18% 22%; border: 1px solid var(--ink-accent); border-radius: 50%; content: ''; opacity: 0.3; rotate: -18deg; }
 .home-studio::after { inset: 0 2% 26%; opacity: 0.18; rotate: 0deg; }
 .home-studio img { z-index: 1; }
-.home-portrait { object-fit: contain; object-position: bottom; scale: 1.24; transform-origin: bottom; }
-.home-photo { object-fit: cover; object-position: 50% 28%; }
+.home-portrait { object-position: bottom; scale: 1.24; transform-origin: bottom; }
+.home-photo { object-position: 50% 28%; }
 
 .home-article { display: block; padding-block: 1.5rem; border-bottom: 1px solid var(--border); }
 .home-article:last-child { border-bottom: 0; }
