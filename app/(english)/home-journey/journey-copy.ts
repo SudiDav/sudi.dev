@@ -17,6 +17,8 @@ export const JOURNEY_COPY = {
     planets: 'Planets',
     pause: 'Pause the animation',
     resume: 'Resume the animation',
+    turn: 'Drag to turn',
+    turnLabel: 'Drag to turn the yin-yang, or use the arrow keys',
   },
   fr: {
     role: 'Concepteur de systèmes à l’ère de l’IA',
@@ -36,6 +38,8 @@ export const JOURNEY_COPY = {
     planets: 'Planètes',
     pause: 'Mettre l’animation en pause',
     resume: 'Reprendre l’animation',
+    turn: 'Glissez pour tourner',
+    turnLabel: 'Glissez pour tourner le yin et le yang, ou utilisez les flèches du clavier',
   },
 }
 

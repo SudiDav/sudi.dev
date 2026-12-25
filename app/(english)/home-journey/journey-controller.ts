@@ -1,7 +1,9 @@
 import { LAST_STOP } from '@/components/universe/camera-path'
+import type { Turn } from '@/components/universe/hand-turn'
 import type { PlanetOnScreen, UniverseEngine } from '@/components/universe/universe-engine'
 import { LIGHT_CLASS, subscribeToTheme } from '@/lib/theme'
 import { openingLayout, orbitView } from './journey-scroll'
+import { turnByDragging } from './turn-input'
 
 export type JourneyStatus = 'waiting' | 'alive' | 'still'
 
@@ -64,6 +66,12 @@ export class JourneyController {
     this.movingLayout.addEventListener('change', this.begin, { signal })
     this.root.addEventListener('click', this.visitChosenPlanet, { signal })
     this.root.addEventListener('focusin', this.revealFocused, { signal })
+    turnByDragging({
+      stage: this.opening,
+      signal,
+      canTurn: () => this.universe !== null && this.root.dataset.scene === 'intro',
+      onTurn: (turn) => this.turnBy(turn),
+    })
     this.stopFollowingTheme = subscribeToTheme(this.paint)
     this.begin()
   }
@@ -77,6 +85,14 @@ export class JourneyController {
 
   setPaused(paused: boolean) {
     this.universe?.setPaused(paused)
+  }
+
+  turnBy(turn: Turn) {
+    this.universe?.turnBy(turn)
+  }
+
+  resetTurn() {
+    this.universe?.resetTurn()
   }
 
   private readonly begin = () => {
@@ -164,10 +180,12 @@ export class JourneyController {
   private readonly placeNames = (planets: PlanetOnScreen[]) => {
     if (this.root.dataset.scene !== 'intro') return
     const top = Math.max(0, this.opening.getBoundingClientRect().top)
-    for (const { id, x, y, radius } of planets) {
+    for (const { id, x, y, radius, hidden } of planets) {
       const above = `calc(${y - top - radius - NAME_GAP}px - 100%)`
       const below = `${y - top + radius + NAME_GAP}px`
-      this.names.get(id)?.style.setProperty('translate', `calc(${x}px - 50%) ${id === 'energy' ? above : below}`)
+      const name = this.names.get(id)
+      name?.style.setProperty('translate', `calc(${x}px - 50%) ${id === 'energy' ? above : below}`)
+      name?.toggleAttribute('data-hidden', hidden)
     }
   }
 

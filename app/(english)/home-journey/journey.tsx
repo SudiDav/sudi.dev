@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Pause, Play, Rotate3d } from 'lucide-react'
 import type { SiteLocale } from '@/lib/locale'
 import { JourneyController, type JourneyStatus } from './journey-controller'
 import { JOURNEY_COPY } from './journey-copy'
+import { TURN_FOR_PRESS, turnForKey } from './turn-input'
 import './journey.css'
 import './journey-moving.css'
 
@@ -29,12 +30,32 @@ export function Journey({ locale, children }: { locale: SiteLocale; children: Re
     setPaused(!paused)
   }
 
+  function turnWithKeys(event: KeyboardEvent) {
+    const turn = turnForKey(event.key)
+    if (!turn && event.key !== 'Home') return
+    event.preventDefault()
+    if (turn) controller.current?.turnBy(turn)
+    else controller.current?.resetTurn()
+  }
+
   return (
     <div ref={root} className="journey" data-status={status}>
       <div className="journey-sky ink-band" aria-hidden="true"><canvas ref={canvas} /></div>
       {status === 'alive' && (
         <button type="button" className="journey-pause" onClick={togglePause} aria-label={paused ? copy.resume : copy.pause}>
           {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+        </button>
+      )}
+      {status === 'alive' && (
+        <button
+          type="button"
+          className="journey-turn"
+          onClick={() => controller.current?.turnBy(TURN_FOR_PRESS)}
+          onKeyDown={turnWithKeys}
+          aria-label={copy.turnLabel}
+        >
+          <Rotate3d size={16} aria-hidden="true" />
+          {copy.turn}
         </button>
       )}
       {children}
