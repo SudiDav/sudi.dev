@@ -2,6 +2,7 @@ import { LAST_STOP } from '@/components/universe/camera-path'
 import type { Turn } from '@/components/universe/hand-turn'
 import type { PlanetOnScreen, UniverseEngine } from '@/components/universe/universe-engine'
 import { LIGHT_CLASS, subscribeToTheme } from '@/lib/theme'
+import { fadeThrough } from './fade-through'
 import { openingLayout, orbitView } from './journey-scroll'
 import { turnByDragging } from './turn-input'
 
@@ -184,8 +185,9 @@ export class JourneyController {
       const above = `calc(${y - top - radius - NAME_GAP}px - 100%)`
       const below = `${y - top + radius + NAME_GAP}px`
       const name = this.names.get(id)
-      name?.style.setProperty('translate', `calc(${x}px - 50%) ${id === 'energy' ? above : below}`)
-      name?.toggleAttribute('data-hidden', hidden)
+      if (!name || name.matches(':hover, :focus-visible')) continue
+      name.style.setProperty('translate', `calc(${x}px - 50%) ${id === 'energy' ? above : below}`)
+      name.toggleAttribute('data-hidden', hidden)
     }
   }
 
@@ -193,7 +195,13 @@ export class JourneyController {
     const chosen = (event.target as Element).closest<HTMLElement>('[data-visit]')
     if (!chosen) return
     const stop = Number(chosen.dataset.visit)
-    this.goTo(this.orbit, stop / LAST_STOP, 'smooth')
+    const isFarAway = this.isMoving() && this.root.dataset.scene !== 'orbit'
+    if (isFarAway) void fadeThrough([this.canvas, this.opening, this.orbit], () => this.visit(stop, 'instant'))
+    else this.visit(stop, 'smooth')
+  }
+
+  private visit(stop: number, behavior: ScrollBehavior) {
+    this.goTo(this.orbit, stop / LAST_STOP, behavior)
     this.stops[stop - 1].focus({ preventScroll: true })
   }
 
