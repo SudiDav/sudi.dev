@@ -1,7 +1,9 @@
 import { LAST_STOP } from '@/components/universe/camera-path'
+import type { Turn } from '@/components/universe/hand-turn'
 import type { PlanetOnScreen, UniverseEngine } from '@/components/universe/universe-engine'
 import { LIGHT_CLASS, subscribeToTheme } from '@/lib/theme'
 import { openingLayout, orbitView } from './journey-scroll'
+import { turnByDragging } from './turn-input'
 
 export type JourneyStatus = 'waiting' | 'alive' | 'still'
 
@@ -64,6 +66,12 @@ export class JourneyController {
     this.movingLayout.addEventListener('change', this.begin, { signal })
     this.root.addEventListener('click', this.visitChosenPlanet, { signal })
     this.root.addEventListener('focusin', this.revealFocused, { signal })
+    turnByDragging({
+      stage: this.opening,
+      signal,
+      canTurn: () => this.universe !== null && this.root.dataset.scene === 'intro',
+      onTurn: (turn) => this.turnBy(turn),
+    })
     this.stopFollowingTheme = subscribeToTheme(this.paint)
     this.begin()
   }
@@ -77,6 +85,14 @@ export class JourneyController {
 
   setPaused(paused: boolean) {
     this.universe?.setPaused(paused)
+  }
+
+  turnBy(turn: Turn) {
+    this.universe?.turnBy(turn)
+  }
+
+  resetTurn() {
+    this.universe?.resetTurn()
   }
 
   private readonly begin = () => {
@@ -133,12 +149,12 @@ export class JourneyController {
 
   private followOpening(leads: boolean) {
     const screen = { width: window.innerWidth, height: window.innerHeight }
-    const { top, bottom } = this.opening.getBoundingClientRect()
+    const { top } = this.opening.getBoundingClientRect()
     const wordsEnd = (top + window.scrollY + this.words.offsetTop + this.words.offsetHeight) / screen.height
     const { part, view, styles } = openingLayout({ progress: progressOf(this.opening), screen, wordsEnd })
     for (const [name, value] of Object.entries(styles)) this.opening.style.setProperty(name, value)
-    this.root.style.setProperty('--sky-rise', `${Math.min(0, bottom - screen.height)}px`)
     if (!leads) return
+    this.raiseSkyWith(this.opening)
     this.root.dataset.scene = part
     this.universe?.show(view)
   }
@@ -151,18 +167,25 @@ export class JourneyController {
       if (index + 1 === current) stop.setAttribute('aria-current', 'step')
       else stop.removeAttribute('aria-current')
     })
-    this.root.style.setProperty('--sky-rise', '0px')
+    this.raiseSkyWith(this.orbit)
     this.root.dataset.scene = 'orbit'
     this.universe?.show(orbitView(progress, { width: window.innerWidth, height: window.innerHeight }))
+  }
+
+  private raiseSkyWith(stage: HTMLElement) {
+    const { bottom } = stage.getBoundingClientRect()
+    this.root.style.setProperty('--sky-rise', `${Math.min(0, bottom - window.innerHeight)}px`)
   }
 
   private readonly placeNames = (planets: PlanetOnScreen[]) => {
     if (this.root.dataset.scene !== 'intro') return
     const top = Math.max(0, this.opening.getBoundingClientRect().top)
-    for (const { id, x, y, radius } of planets) {
+    for (const { id, x, y, radius, hidden } of planets) {
       const above = `calc(${y - top - radius - NAME_GAP}px - 100%)`
       const below = `${y - top + radius + NAME_GAP}px`
-      this.names.get(id)?.style.setProperty('translate', `calc(${x}px - 50%) ${id === 'energy' ? above : below}`)
+      const name = this.names.get(id)
+      name?.style.setProperty('translate', `calc(${x}px - 50%) ${id === 'energy' ? above : below}`)
+      name?.toggleAttribute('data-hidden', hidden)
     }
   }
 
