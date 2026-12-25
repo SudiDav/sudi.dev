@@ -1,3 +1,4 @@
+html:has(.returning-menu) { scroll-padding-top: 5.5rem; }
 .returning-menu { position: sticky; z-index: 4; top: -8rem; }
 .returning-menu:is([data-back], :has([aria-expanded='true'])) { top: 0; }
 .returning-menu .mobile-navigation { position: absolute; inset: 100% 0 auto; }

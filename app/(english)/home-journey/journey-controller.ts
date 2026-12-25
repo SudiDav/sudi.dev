@@ -13,6 +13,8 @@ type Parts = { root: HTMLElement; canvas: HTMLCanvasElement; onStatus: (status: 
 /** Same condition as the moving layout in journey.css. */
 const MOVING_LAYOUT =
   '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 22rem)'
+/** Pointers that can rest on something without pressing it, such as a mouse. */
+const CAN_HOVER = '(hover: hover)'
 /** Distance between a planet's edge and its name, in pixels. */
 const NAME_GAP = 2
 /** Largest distance from a scene's resting place that still shows it whole, as a share of the scene. */
@@ -39,12 +41,14 @@ export class JourneyController {
   private readonly steps: HTMLElement[]
   private readonly stops: HTMLElement[]
   private readonly movingLayout = window.matchMedia(MOVING_LAYOUT)
+  private readonly canHover = window.matchMedia(CAN_HOVER)
   private readonly listeners = new AbortController()
   private stopFollowingTheme = () => {}
   private universe: UniverseEngine | null = null
   private hasRequestedUniverse = false
   /** True once the 3D scene has failed and the pictures have taken its place. */
   private isStill = false
+  private isFading = false
 
   constructor({ root, canvas, onStatus }: Parts) {
     const find = (selector: string) => root.querySelector<HTMLElement>(selector)!
@@ -67,6 +71,10 @@ export class JourneyController {
     this.movingLayout.addEventListener('change', this.begin, { signal })
     this.root.addEventListener('click', this.visitChosenPlanet, { signal })
     this.root.addEventListener('focusin', this.revealFocused, { signal })
+    this.names.forEach((name) => {
+      name.addEventListener('pointerleave', this.follow, { signal })
+      name.addEventListener('blur', this.follow, { signal })
+    })
     turnByDragging({
       stage: this.opening,
       signal,
@@ -185,10 +193,14 @@ export class JourneyController {
       const above = `calc(${y - top - radius - NAME_GAP}px - 100%)`
       const below = `${y - top + radius + NAME_GAP}px`
       const name = this.names.get(id)
-      if (!name || name.matches(':hover, :focus-visible')) continue
+      if (!name || this.isHeld(name)) continue
       name.style.setProperty('translate', `calc(${x}px - 50%) ${id === 'energy' ? above : below}`)
       name.toggleAttribute('data-hidden', hidden)
     }
+  }
+
+  private isHeld(name: HTMLElement): boolean {
+    return name.matches(':focus-visible') || (this.canHover.matches && name.matches(':hover'))
   }
 
   private readonly visitChosenPlanet = (event: MouseEvent) => {
@@ -196,8 +208,17 @@ export class JourneyController {
     if (!chosen) return
     const stop = Number(chosen.dataset.visit)
     const isFarAway = this.isMoving() && this.root.dataset.scene !== 'orbit'
-    if (isFarAway) void fadeThrough([this.canvas, this.opening, this.orbit], () => this.visit(stop, 'instant'))
+    if (isFarAway) void this.fadeTo(stop)
     else this.visit(stop, 'smooth')
+  }
+
+  private async fadeTo(stop: number) {
+    if (this.isFading) return
+    this.isFading = true
+    await fadeThrough([this.canvas, this.opening, this.orbit], () => {
+      if (!this.listeners.signal.aborted) this.visit(stop, 'instant')
+    })
+    this.isFading = false
   }
 
   private visit(stop: number, behavior: ScrollBehavior) {

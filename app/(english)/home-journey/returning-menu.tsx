@@ -6,14 +6,19 @@ import './returning-menu.css'
 /** Smallest scroll that counts as a change of direction, in pixels. */
 const SMALLEST_MOVE = 6
 
+function placeOnPage(): number {
+  const end = document.documentElement.scrollHeight - window.innerHeight
+  return Math.min(window.scrollY, end)
+}
+
 export function ReturningMenu({ children }: { children: ReactNode }) {
   const lastPlace = useRef(0)
   const [isBack, setIsBack] = useState(false)
 
   useEffect(() => {
-    lastPlace.current = window.scrollY
+    lastPlace.current = placeOnPage()
     function followScroll() {
-      const place = window.scrollY
+      const place = placeOnPage()
       const move = place - lastPlace.current
       if (place > 0 && Math.abs(move) < SMALLEST_MOVE) return
       lastPlace.current = place
