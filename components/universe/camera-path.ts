@@ -50,7 +50,7 @@ export const PLANET_HEIGHT = 0.7
 
 const DEGREE = Math.PI / 180
 /** Radius of the sculpted symbol, in model units. */
-const SYMBOL_RADIUS = 2.16
+export const SYMBOL_RADIUS = 2.16
 /** Directions the camera takes for each planet, in degrees. */
 const VISIT_ANGLES = [-69, -85, -201, -263, -346]
 

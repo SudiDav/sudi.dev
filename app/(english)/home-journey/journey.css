@@ -28,6 +28,7 @@
 .journey-disc,
 .journey-hint,
 .journey-pause,
+.journey-turn,
 .journey-stops { display: none; }
 
 .journey-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; padding-block: 2.5rem; }
@@ -49,6 +50,9 @@
   content: '';
 }
 .journey-clock { font-variant-numeric: tabular-nums; }
+@media (max-width: 72rem) {
+  .journey-facts { flex-direction: column; }
+}
 .journey-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 2rem; }
 .journey-picture { flex: 1 1 18rem; max-width: 34rem; }
 .journey-picture img { width: 100%; height: auto; }

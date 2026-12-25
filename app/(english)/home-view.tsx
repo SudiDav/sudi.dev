@@ -7,6 +7,7 @@ import { LatestArticles, ProfileCard, SelectedWork } from './home-ground'
 import { Journey } from './home-journey/journey'
 import { OpeningScene } from './home-journey/opening-scene'
 import { OrbitScene } from './home-journey/orbit-scene'
+import { ReturningMenu } from './home-journey/returning-menu'
 import './ink-page.css'
 import './sky-page.css'
 
@@ -20,7 +21,9 @@ export async function HomeView({ locale }: { locale: SiteLocale }) {
 
   return (
     <div className="home-page ink-page sky-page flex min-h-screen flex-col bg-bg-primary">
-      <SiteHeader locale={locale} />
+      <ReturningMenu>
+        <SiteHeader locale={locale} />
+      </ReturningMenu>
       <main className="flex-1">
         <Journey locale={locale}>
           <OpeningScene locale={locale} settings={settings} projects={projects} />

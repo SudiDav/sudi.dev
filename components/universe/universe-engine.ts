@@ -3,6 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { cameraPose, fieldOfView, LAST_STOP, PLANET_HEIGHT, type CameraPose, type UniverseView } from './camera-path'
 import { between, mix, smooth } from './easing'
+import { HandTurn, type Turn } from './hand-turn'
 import type { PlanetId } from './planets'
 import { SymbolMotion } from './symbol-motion'
 import { buildUniverse, disposeUniverse, paintUniverse, type UniverseModel } from './universe-model'
@@ -15,6 +16,8 @@ export type PlanetOnScreen = {
   y: number
   /** Radius of the planet, in pixels. */
   radius: number
+  /** True while the symbol stands in front of the planet. */
+  hidden: boolean
 }
 
 type Events = { onFrame: (planets: PlanetOnScreen[]) => void; onUnavailable: () => void }
@@ -76,6 +79,7 @@ export class UniverseEngine {
   private readonly sizeObserver: ResizeObserver
   private readonly pointer = { x: 0, y: 0 }
   private readonly easedPointer = { x: 0, y: 0 }
+  private readonly handTurn = new HandTurn()
   private size = { width: 1, height: 1 }
   private view: UniverseView | null = null
   private paused = false
@@ -114,6 +118,16 @@ export class UniverseEngine {
   setLight(light: boolean) {
     paintUniverse(this.model, light)
     this.renderer.toneMappingExposure = light ? 1.08 : 0.9
+    this.requestFrame()
+  }
+
+  turnBy(turn: Turn) {
+    this.handTurn.turnBy(turn)
+    this.requestFrame()
+  }
+
+  resetTurn() {
+    this.handTurn.reset()
     this.requestFrame()
   }
 
@@ -156,7 +170,7 @@ export class UniverseEngine {
     })
     this.renderer.render(this.scene, this.camera)
     this.events.onFrame(this.locatePlanets())
-    if (!this.paused) this.requestFrame()
+    if (!this.paused || !this.handTurn.isSettled()) this.requestFrame()
   }
 
   private enter() {
@@ -170,6 +184,7 @@ export class UniverseEngine {
     const step = this.paused ? 0 : sinceLast
     this.previous = now
     this.elapsed += step
+    this.handTurn.follow()
     this.entrance = Math.min(1, this.entrance + step / ENTRANCE)
     this.symbolMotion.restoreSculptedPose()
     this.mixer.update(step)
@@ -197,7 +212,9 @@ export class UniverseEngine {
     this.camera.position.set(...position)
     this.camera.position.x += this.easedPointer.x * 0.5 * sway
     this.camera.position.y -= this.easedPointer.y * 0.35 * sway
-    this.camera.lookAt(...target)
+    const centre = new THREE.Vector3(...target)
+    if (this.view?.scene === 'opening') this.handTurn.moveAround(this.camera.position, centre, sway)
+    this.camera.lookAt(centre)
     this.camera.setViewOffset(width, height, -shiftX * width, -shiftY * height, width, height)
     this.model.logo.rotation.y = Math.atan2(this.camera.position.x, this.camera.position.z)
   }
@@ -208,8 +225,15 @@ export class UniverseEngine {
     const pixelsPerUnit = height / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))
     return this.model.planets.map(({ id, object, radius }) => {
       const distance = object.getWorldPosition(place).distanceTo(this.camera.position)
+      const hidden = this.symbolMotion.hides(place, this.camera.position)
       place.project(this.camera)
-      return { id, x: ((place.x + 1) / 2) * width, y: ((1 - place.y) / 2) * height, radius: (radius * pixelsPerUnit) / distance }
+      return {
+        id,
+        x: ((place.x + 1) / 2) * width,
+        y: ((1 - place.y) / 2) * height,
+        radius: (radius * pixelsPerUnit) / distance,
+        hidden,
+      }
     })
   }
 

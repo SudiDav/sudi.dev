@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { SYMBOL_HEIGHT } from './camera-path'
+import { SYMBOL_HEIGHT, SYMBOL_RADIUS } from './camera-path'
 import { between, mix, smooth } from './easing'
 import type { UniverseModel } from './universe-model'
 
@@ -17,10 +17,13 @@ type SymbolState = {
 type SculptedPose = { object: THREE.Object3D; position: THREE.Vector3; quaternion: THREE.Quaternion }
 
 const UPRIGHT = new THREE.Quaternion()
+const FRONT = new THREE.Vector3(0, 0, 1)
 
 export class SymbolMotion {
   private readonly model: UniverseModel
   private readonly sculpted: SculptedPose[]
+  private readonly face = new THREE.Plane()
+  private readonly sight = new THREE.Line3()
 
   constructor(model: UniverseModel) {
     this.model = model
@@ -52,6 +55,14 @@ export class SymbolMotion {
     spin.quaternion.slerp(UPRIGHT, state.facing)
     halves.forEach((half) => half.position.multiplyScalar(1 - state.facing))
     this.fadeSeeds(1 - smooth(between(state.opened, 0.45, 0.85)))
+  }
+
+  hides(place: THREE.Vector3, camera: THREE.Vector3): boolean {
+    const { position, quaternion } = this.model.symbol
+    const centre = position.clone()
+    this.face.setFromNormalAndCoplanarPoint(FRONT.clone().applyQuaternion(quaternion), centre)
+    const crossing = this.face.intersectLine(this.sight.set(camera, place), new THREE.Vector3())
+    return crossing !== null && crossing.distanceTo(centre) < SYMBOL_RADIUS
   }
 
   private fadeSeeds(shown: number) {
