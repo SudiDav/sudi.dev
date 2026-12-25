@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, type MouseEvent } from 'react'
 import type { SiteLocale } from '@/lib/locale'
+import { timeInLubumbashi } from '@/lib/lubumbashi-time'
 import { isSunUpInLubumbashi, NEXT_MODE, readMode, subscribeToTheme, type ThemeMode } from '@/lib/theme'
 import { revealTheme } from '@/lib/theme-reveal'
 import './theme-toggle.css'
@@ -15,12 +16,7 @@ const LABELS: Record<SiteLocale, Record<ThemeMode, string>> = {
 }
 
 function balanceMessage(locale: SiteLocale) {
-  const time = new Date().toLocaleTimeString(locale, {
-    timeZone: 'Africa/Lubumbashi',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  })
+  const time = timeInLubumbashi(locale)
   const sunUp = isSunUpInLubumbashi()
   if (locale === 'fr') {
     return `L’équilibre. Il est ${time} à Lubumbashi et le soleil est ${sunUp ? 'levé' : 'couché'}.`
