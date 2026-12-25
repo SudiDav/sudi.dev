@@ -19,7 +19,7 @@ type OpeningLayout = {
 }
 
 const TURNING_FROM = 0.1
-const SPLIT_FROM = 0.74
+const SPLIT_FROM = 0.66
 
 function openingPart(progress: number): OpeningLayout['part'] {
   if (progress < TURNING_FROM) return 'intro'
@@ -40,18 +40,18 @@ function openingShift(travel: number, { width, height }: Screen, wordsEnd: numbe
 }
 
 export function openingLayout({ progress, screen, wordsEnd }: OpeningScroll): OpeningLayout {
-  const travel = between(progress, 0, 0.42)
-  const opened = between(progress, 0.46, 0.76)
+  const travel = between(progress, 0.04, 0.44)
+  const opened = between(progress, 0.44, 0.72)
   const radius = symbolRadius(opened, screen)
   return {
     part: openingPart(progress),
     view: { scene: 'opening', travel, opened, radius, shift: openingShift(travel, screen, wordsEnd) },
     styles: {
-      '--intro-shown': String(1 - between(progress, 0.03, 0.2)),
+      '--intro-shown': String(1 - between(progress, 0.05, 0.28)),
       '--names-shown': String(1 - between(progress, 0, TURNING_FROM)),
-      '--disc-shown': String(between(progress, 0.43, 0.48)),
-      '--seeds-shown': String(1 - between(progress, 0.6, SPLIT_FROM)),
-      '--split-shown': String(between(progress, SPLIT_FROM, 0.84)),
+      '--disc-shown': String(between(progress, 0.41, 0.46)),
+      '--seeds-shown': String(1 - between(progress, 0.56, SPLIT_FROM)),
+      '--split-shown': String(between(progress, SPLIT_FROM, 0.78)),
       '--disc-radius': `${radius}px`,
     },
   }

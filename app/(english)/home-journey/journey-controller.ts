@@ -133,12 +133,12 @@ export class JourneyController {
 
   private followOpening(leads: boolean) {
     const screen = { width: window.innerWidth, height: window.innerHeight }
-    const { top, bottom } = this.opening.getBoundingClientRect()
+    const { top } = this.opening.getBoundingClientRect()
     const wordsEnd = (top + window.scrollY + this.words.offsetTop + this.words.offsetHeight) / screen.height
     const { part, view, styles } = openingLayout({ progress: progressOf(this.opening), screen, wordsEnd })
     for (const [name, value] of Object.entries(styles)) this.opening.style.setProperty(name, value)
-    this.root.style.setProperty('--sky-rise', `${Math.min(0, bottom - screen.height)}px`)
     if (!leads) return
+    this.raiseSkyWith(this.opening)
     this.root.dataset.scene = part
     this.universe?.show(view)
   }
@@ -151,9 +151,14 @@ export class JourneyController {
       if (index + 1 === current) stop.setAttribute('aria-current', 'step')
       else stop.removeAttribute('aria-current')
     })
-    this.root.style.setProperty('--sky-rise', '0px')
+    this.raiseSkyWith(this.orbit)
     this.root.dataset.scene = 'orbit'
     this.universe?.show(orbitView(progress, { width: window.innerWidth, height: window.innerHeight }))
+  }
+
+  private raiseSkyWith(stage: HTMLElement) {
+    const { bottom } = stage.getBoundingClientRect()
+    this.root.style.setProperty('--sky-rise', `${Math.min(0, bottom - window.innerHeight)}px`)
   }
 
   private readonly placeNames = (planets: PlanetOnScreen[]) => {

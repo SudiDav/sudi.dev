@@ -7,8 +7,8 @@
     .journey-hint { display: inline; }
 
     .journey-stage.journey-stage { position: relative; z-index: 1; background: none; }
-    .journey-opening { height: 330vh; }
-    .journey-orbit { height: 440vh; }
+    .journey-opening { height: 220vh; }
+    .journey-orbit { height: 300vh; }
     .journey-pin { position: sticky; top: 0; overflow: hidden; height: 100vh; height: 100svh; }
     .journey-ground--between { display: grid; align-content: center; min-height: 100vh; }
 
@@ -26,6 +26,7 @@
       background: var(--ink-raised);
       color: var(--ink-link);
       cursor: pointer;
+      translate: 0 var(--sky-rise, 0);
     }
 
     .journey-intro { height: 100%; padding-block: 0 5rem; }
@@ -73,8 +74,9 @@
 
     .journey-orbit .journey-pin::before {
       position: absolute;
-      inset: 0 45% 0 0;
-      background: linear-gradient(90deg, rgb(var(--orbit-shade) / 85%), transparent);
+      inset: 0 auto 0 0;
+      width: calc(var(--journey-edge) + 30rem);
+      background: linear-gradient(90deg, rgb(var(--orbit-shade) / 96%) calc(100% - 14rem), transparent);
       content: '';
     }
     .journey-orbit .sky-shell { position: relative; height: 100%; padding-block: 0; }
@@ -107,7 +109,7 @@
       .journey-steps { top: auto; bottom: 6.5rem; width: auto; max-width: 34rem; translate: 0 0; }
       .journey-steps > div { align-self: end; }
       .journey-stops { bottom: 1rem; }
-      .journey-orbit .journey-pin::before { inset: 45% 0 0; background: linear-gradient(0deg, rgb(var(--orbit-shade) / 85%), transparent); }
+      .journey-orbit .journey-pin::before { inset: 45% 0 0; width: auto; background: linear-gradient(0deg, rgb(var(--orbit-shade) / 96%) 62%, transparent); }
     }
 
     @media (max-width: 44rem) {
