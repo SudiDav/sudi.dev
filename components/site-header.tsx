@@ -93,7 +93,7 @@ export function SiteHeader({ locale = 'en', languagePath }: {
           <Link
             href={localePath(locale, '/blog?focus=search')}
             aria-label={french ? 'Rechercher des articles' : 'Search articles'}
-            className="text-text-secondary transition-colors hover:text-text-primary"
+            className="hidden text-text-secondary transition-colors hover:text-text-primary md:block"
           >
             <Search size={18} />
           </Link>
@@ -148,8 +148,16 @@ export function SiteHeader({ locale = 'en', languagePath }: {
         className="mobile-navigation border-t border-border px-4 py-3 md:hidden"
         hidden={!menuOpen}
       >
-        <nav aria-label={french ? 'Navigation mobile' : 'Mobile navigation'} className="mx-auto flex max-w-[1440px] flex-col items-start gap-1">
+        <nav aria-label={french ? 'Navigation mobile' : 'Mobile navigation'} className="mx-auto flex max-w-[1440px] flex-col items-stretch gap-1 [&>a]:flex [&>a]:min-h-11 [&>a]:items-center">
           {NAV.map(navLink)}
+          <Link
+            href={localePath(locale, '/blog?focus=search')}
+            onClick={() => setOpenForPath(null)}
+            className="flex items-center gap-2 rounded-full px-2.5 py-1.5 text-sm font-medium text-text-secondary transition-colors hover:bg-bg-card hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <Search size={16} aria-hidden="true" />
+            {french ? 'Rechercher des articles' : 'Search articles'}
+          </Link>
         </nav>
       </div>
     </header>
