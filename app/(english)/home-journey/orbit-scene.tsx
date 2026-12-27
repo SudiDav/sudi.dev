@@ -34,7 +34,9 @@ export function OrbitScene({ locale, name }: { locale: SiteLocale; name: string 
           <ol className="journey-stops" aria-label={copy.planets}>
             {PLANETS.map((planet, index) => (
               <li key={planet.id}>
-                <button type="button" data-stop data-tone={planet.id} data-visit={index + 1}>{planet.name[locale]}</button>
+                <button type="button" data-stop data-tone={planet.id} data-visit={index + 1}>
+                  <span>{planet.name[locale]}</span>
+                </button>
               </li>
             ))}
           </ol>

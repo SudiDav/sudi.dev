@@ -16,6 +16,9 @@ const STAR_TINTS = ['#DDE6F4', '#AFC2E3', '#849AC2', '#DAC2A6', '#C4A5BA', '#B4A
 /** Size of one star in each cloud, in model units. */
 const STAR_SIZES = { Galaxy: 0.14, Starfield: 0.4, FarGalaxies: 0.18 }
 
+/** Colour of the upper part of the S on the pale sky. */
+const PORCELAIN_BY_DAY = '#8FA9D6'
+
 export type UniverseModel = ReturnType<typeof buildUniverse>
 
 function softDot(): THREE.CanvasTexture {
@@ -62,6 +65,14 @@ function giveOwnSkins(object: THREE.Object3D): THREE.MeshStandardMaterial[] {
   return skins
 }
 
+function skinsNamed(object: THREE.Object3D, names: string[]): THREE.MeshStandardMaterial[] {
+  const skins = new Set<THREE.MeshStandardMaterial>()
+  object.traverse((part) => {
+    if (part instanceof THREE.Mesh && names.includes(part.material.name)) skins.add(part.material)
+  })
+  return [...skins]
+}
+
 function placePlanet(id: PlanetId, [x, z]: [number, number], object: THREE.Object3D): PlanetModel {
   const skins = giveOwnSkins(object)
   for (const skin of skins) {
@@ -74,7 +85,9 @@ function placePlanet(id: PlanetId, [x, z]: [number, number], object: THREE.Objec
 }
 
 function haloBehind(logo: THREE.Object3D, dot: THREE.Texture): THREE.Sprite {
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, transparent: true, depthWrite: false }))
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: dot, color: '#AAC3FF', opacity: 0.24, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  }))
   halo.position.z = -0.4
   halo.scale.setScalar(3.3)
   logo.add(halo)
@@ -98,30 +111,30 @@ export function buildUniverse(cosmos: GLTF) {
   const stars = Object.entries(STAR_SIZES).map(([name, size]) => lightStars(part(name) as THREE.Points, size, dot))
   const planets = PLANETS.map(({ id, place }) => placePlanet(id, place, part(`Planet_${id}`)))
   const logo = part('Logo')
+  const darkHalf = skinsNamed(pieces.halves[0], ['Yin', 'YinInlay']).map((skin) => ({ skin, polished: skin.roughness }))
+  const porcelain = skinsNamed(logo, ['LogoPorcelain']).map((skin) => ({ skin, night: skin.color.clone() }))
   const halo = haloBehind(logo, dot)
 
   logo.position.set(0, LOGO_HEIGHT, 0)
   symbol.add(part('YinYang'))
   root.add(symbol, logo, part('OrbitTraces'), ...stars, ...planets.map(({ object }) => object))
-  return { root, symbol, pieces, logo, halo, stars, planets, dot }
+  return { root, symbol, pieces, darkHalf, logo, porcelain, halo, stars, planets, dot }
 }
 
-export function paintUniverse({ planets, stars, halo }: UniverseModel, light: boolean) {
+export function paintUniverse({ planets, stars, halo, porcelain }: UniverseModel, light: boolean) {
   const blending = light ? THREE.NormalBlending : THREE.AdditiveBlending
   planets.forEach(({ skins }, index) => {
     const { day, night } = PLANETS[index].colour
     skins.forEach((skin) => skin.color.set(light ? day : night))
   })
+  porcelain.forEach(({ skin, night }) => skin.color.set(light ? PORCELAIN_BY_DAY : night))
   for (const { material } of stars) {
     material.color.set(light ? '#3F62A0' : '#FFFFFF')
     material.opacity = light ? 0.5 : 0.64
     material.blending = blending
     material.needsUpdate = true
   }
-  halo.material.color.set(light ? '#FFFFFF' : '#AAC3FF')
-  halo.material.opacity = light ? 0.7 : 0.24
-  halo.material.blending = blending
-  halo.material.needsUpdate = true
+  halo.visible = !light
 }
 
 export function disposeUniverse({ root, dot }: UniverseModel) {

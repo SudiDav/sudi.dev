@@ -134,8 +134,13 @@
     }
 
     @media (max-width: 44rem) {
-      .journey-pause { top: 5.5rem; bottom: auto; }
-      .journey-turn { right: clamp(1rem, 5vw, 5rem); bottom: 1.25rem; }
+      .journey-pause,
+      .journey-turn { top: calc(100svh - 3.75rem); bottom: auto; }
+      .journey-role { margin-top: 0.5rem; font-size: clamp(1.125rem, 5vw, 1.375rem); }
+      .journey-invitation { font-size: 1rem; line-height: 1.55; }
+      .journey-facts { flex-direction: row; gap: 0.125rem 1rem; }
+      .journey-actions { gap: 0 1.25rem; margin-top: 1rem; }
+      .journey-actions .sky-button { padding-inline: min(1.125rem, 4vw); font-size: clamp(0.8125rem, 3.5vw, 0.9375rem); white-space: nowrap; }
       .journey-names { display: none; }
       .journey-side { inset-inline: clamp(1rem, 5vw, 5rem); width: auto; }
       .journey-side--improve { bottom: 3.5vh; }
@@ -145,9 +150,10 @@
       .journey-side a { padding-block: 0.5rem; }
       .journey-side strong { font-size: 1.0625rem; }
       .journey-side span { font-size: 0.875rem; }
-      .journey-steps { right: clamp(1rem, 5vw, 5rem); left: clamp(1rem, 5vw, 5rem); }
-      .journey-stops { gap: 0 1rem; max-width: none; }
-      .journey-stops button { font-size: 0.8125rem; }
+      .journey-steps { right: clamp(1rem, 5vw, 5rem); bottom: 5rem; left: clamp(1rem, 5vw, 5rem); }
+      .journey-stops { gap: 0; max-width: none; margin-left: -1.0625rem; }
+      .journey-stops button { justify-content: center; width: 2.75rem; }
+      .journey-stops span { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
     }
 
     @media (min-aspect-ratio: 1/1) and (max-height: 50rem) {
@@ -163,8 +169,6 @@
     @media (max-width: 44rem) and (max-height: 43rem) {
       .journey-intro { padding-top: 1rem; }
       .journey-prompt { display: none; }
-      .journey-role { font-size: 1.0625rem; }
-      .journey-actions .sky-button { padding-inline: 1rem; font-size: 0.8125rem; }
       .journey-actions { margin-top: 0.75rem; }
       .journey-steps :is(h2, h3) { font-size: 2.25rem; }
       .journey-steps p { margin-top: 0.75rem; font-size: 1rem; }
