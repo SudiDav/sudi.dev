@@ -56,7 +56,7 @@ export function Journey({ locale, children }: { locale: SiteLocale; children: Re
           aria-label={copy.turnLabel}
         >
           <Rotate3d size={16} aria-hidden="true" />
-          {copy.turn}
+          <span>{copy.turn}</span>
         </button>
       )}
       {children}
