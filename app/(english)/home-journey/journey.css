@@ -1,3 +1,4 @@
+.light body:has(.home-page) { background: #d3e0f6; }
 .journey {
   --emotion: #ff93b8;
   --energy: #f7c752;

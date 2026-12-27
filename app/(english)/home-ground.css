@@ -42,5 +42,6 @@
 @media (max-width: 44rem) {
   .home-work-grid,
   .home-profile { grid-template-columns: minmax(0, 1fr); }
-  .home-studio { width: 100%; }
+  .home-studio { width: 100%; max-width: none; aspect-ratio: 1; }
+  .home-portrait { scale: 1; }
 }
