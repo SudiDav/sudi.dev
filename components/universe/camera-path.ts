@@ -12,6 +12,8 @@ type OpeningView = {
   opened: number
   /** Radius the symbol should have on screen, in pixels. */
   radius: number
+  /** How many times farther than on a wide screen the camera starts. */
+  stepBack: number
   /** Offset of the scene as a share of the canvas width and height. */
   shift: [number, number]
 }
@@ -79,9 +81,8 @@ function placeAround(angle: number, distance: number, height: number): Point {
   return [Math.sin(angle) * distance, height, Math.cos(angle) * distance]
 }
 
-function openingPose({ travel, radius }: OpeningView, size: Size): CameraPose {
+function openingPose({ travel, radius, stepBack }: OpeningView, size: Size): CameraPose {
   const facing = smooth(between(travel))
-  const stepBack = isTall(size) ? 1.38 : 1
   const halfView = Math.tan((fieldOfView(size) * DEGREE) / 2)
   const closeDistance = SYMBOL_RADIUS / ((radius / (size.height / 2)) * halfView)
 

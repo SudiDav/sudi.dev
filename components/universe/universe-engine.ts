@@ -27,6 +27,12 @@ const LONGEST_STEP = 0.1
 /** Length of the entrance, in seconds. */
 const ENTRANCE = 1.7
 const SMALLEST_SCALE = 0.0001
+/** Strength of the reflections of the room. */
+const REFLECTIONS = 0.7
+/** Look of the dark half when the camera faces it, so no light washes it out. */
+const MATT = { roughness: 1, reflections: 0.15 }
+/** Place of Reality in the list; it stands between the camera and the S. */
+const REALITY = 4
 /** Place of Energy in the list; it stands between the camera and Emotion. */
 const ENERGY = 1
 
@@ -62,7 +68,7 @@ function addReflections(scene: THREE.Scene, renderer: THREE.WebGLRenderer): THRE
   studio.dispose()
   generator.dispose()
   scene.environment = reflections.texture
-  scene.environmentIntensity = 0.7
+  scene.environmentIntensity = REFLECTIONS
   return reflections
 }
 
@@ -99,6 +105,7 @@ export class UniverseEngine {
     this.scene.add(this.model.root)
     addLights(this.scene)
     this.reflections = addReflections(this.scene, this.renderer)
+    this.model.darkHalf.forEach(({ skin }) => (skin.envMap = this.reflections.texture))
     this.symbolMotion = new SymbolMotion(this.model)
     this.mixer = new THREE.AnimationMixer(this.model.root)
     cosmos.animations.forEach((clip) => this.mixer.clipAction(clip).play())
@@ -168,6 +175,7 @@ export class UniverseEngine {
       elapsed: this.elapsed,
       pointer: this.easedPointer,
     })
+    this.dimGlare(pose.facing)
     this.renderer.render(this.scene, this.camera)
     this.events.onFrame(this.locatePlanets())
     if (!this.paused || !this.handTurn.isSettled()) this.requestFrame()
@@ -194,13 +202,25 @@ export class UniverseEngine {
     this.easedPointer.y += (this.pointer.y - this.easedPointer.y) * 0.05
   }
 
+  private dimGlare(facing: number) {
+    const matt = smooth(between(facing, 0, 0.4))
+    for (const { skin, polished } of this.model.darkHalf) {
+      skin.roughness = mix(polished, MATT.roughness, matt)
+      skin.envMapIntensity = mix(REFLECTIONS, MATT.reflections, matt)
+    }
+  }
+
   private movePlanets(view: UniverseView) {
     this.model.planets.forEach(({ object }, index) => {
       object.rotation.y = this.elapsed * 0.7
       object.position.y = PLANET_HEIGHT + Math.sin(this.elapsed * 1.5 + index) * 0.1
       object.scale.setScalar(1)
     })
-    if (view.scene !== 'orbit') return
+    if (view.scene === 'opening') {
+      const realityScale = 1 - smooth(between(view.travel, 0.2, 0.7))
+      this.model.planets[REALITY].object.scale.setScalar(Math.max(SMALLEST_SCALE, realityScale))
+      return
+    }
     const fromEmotion = Math.abs(view.progress * LAST_STOP - 1)
     const energyScale = smooth(between(fromEmotion * 1.5 - 0.3))
     this.model.planets[ENERGY].object.scale.setScalar(Math.max(SMALLEST_SCALE, energyScale))
