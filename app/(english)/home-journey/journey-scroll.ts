@@ -18,6 +18,14 @@ type OpeningLayout = {
   styles: Record<string, string>
 }
 
+/** Widest phone layout, in pixels; same as in journey-moving.css. */
+const PHONE_WIDTH = 704
+/** Height the buttons take at the bottom of a phone, in pixels. */
+const PHONE_BUTTONS = 72
+/** Height of the whole sculpture on a tall screen, as a share of the screen height. */
+const SCULPTURE_HEIGHT = 0.32
+/** Middle of the sculpture before it is moved, as a share of the screen height. */
+const SCULPTURE_MIDDLE = 0.45
 const TURNING_FROM = 0.2
 const SPLIT_FROM = 0.66
 
@@ -32,11 +40,24 @@ function symbolRadius(opened: number, { width, height }: Screen): number {
   return closed * (fillsScreen / closed) ** smooth(opened)
 }
 
-function openingShift(travel: number, { width, height }: Screen, wordsEnd: number): [number, number] {
+function freeSpace({ width, height }: Screen, wordsEnd: number): { top: number; bottom: number } {
+  const bottom = width <= PHONE_WIDTH ? 1 - PHONE_BUTTONS / height : 1
+  return { top: Math.min(wordsEnd, 0.9), bottom }
+}
+
+function openingShift(travel: number, screen: Screen, wordsEnd: number): [number, number] {
   const remaining = 1 - smooth(travel)
-  if (width >= height) return [0.2 * remaining, 0]
-  const middleOfFreeSpace = (Math.min(wordsEnd, 0.9) + 1) / 2
-  return [0, Math.min(0.44, middleOfFreeSpace - 0.45) * remaining]
+  if (screen.width >= screen.height) return [0.2 * remaining, 0]
+  const { top, bottom } = freeSpace(screen, wordsEnd)
+  return [0, Math.min(0.44, (top + bottom) / 2 - SCULPTURE_MIDDLE) * remaining]
+}
+
+function openingStepBack(screen: Screen, wordsEnd: number): number {
+  if (screen.width >= screen.height) return 1
+  if (screen.width > PHONE_WIDTH) return 1.38
+  const { top, bottom } = freeSpace(screen, wordsEnd)
+  const tooSmallBy = SCULPTURE_HEIGHT / Math.max(bottom - top, 0.01)
+  return 1.38 * Math.min(1.5, Math.max(1, tooSmallBy))
 }
 
 export function openingLayout({ progress, screen, wordsEnd }: OpeningScroll): OpeningLayout {
@@ -45,7 +66,14 @@ export function openingLayout({ progress, screen, wordsEnd }: OpeningScroll): Op
   const radius = symbolRadius(opened, screen)
   return {
     part: openingPart(progress),
-    view: { scene: 'opening', travel, opened, radius, shift: openingShift(travel, screen, wordsEnd) },
+    view: {
+      scene: 'opening',
+      travel,
+      opened,
+      radius,
+      stepBack: openingStepBack(screen, wordsEnd),
+      shift: openingShift(travel, screen, wordsEnd),
+    },
     styles: {
       '--intro-shown': String(1 - between(progress, 0.05, 0.28)),
       '--names-shown': String(1 - between(progress, 0, TURNING_FROM)),
@@ -58,5 +86,5 @@ export function openingLayout({ progress, screen, wordsEnd }: OpeningScroll): Op
 }
 
 export function orbitView(progress: number, { width, height }: Screen): UniverseView {
-  return { scene: 'orbit', progress, shift: width < height ? [0, -0.17] : [0.17, 0] }
+  return { scene: 'orbit', progress, shift: width < height ? [0, -0.1] : [0.17, 0] }
 }
