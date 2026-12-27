@@ -1,4 +1,5 @@
 import { Inter, Geist, Geist_Mono } from 'next/font/google'
+import { OpenPagesAtTop } from '@/components/open-pages-at-top'
 import { SiteAnalytics } from '@/components/site-analytics'
 import { ThemeKeeper } from '@/components/theme-keeper'
 import { themeBootstrapScript } from '@/lib/theme'
@@ -22,6 +23,7 @@ export function SiteDocument({ children, locale }: { children: React.ReactNode; 
       <body className="antialiased">
         {children}
         <ThemeKeeper />
+        <OpenPagesAtTop />
         <SiteAnalytics cloudflare={process.env.HOSTING_PROVIDER === 'cloudflare'} />
       </body>
     </html>
