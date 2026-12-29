@@ -20,8 +20,12 @@ type OpeningLayout = {
 
 /** Widest phone layout, in pixels; same as in journey-moving.css. */
 const PHONE_WIDTH = 704
+/** Heights between which a phone goes from short to normal, in pixels; the taller one is also in journey-moving.css. */
+const SHORT_PHONE = { from: 512, to: 576 }
 /** Height the buttons take at the bottom of a phone, in pixels. */
 const PHONE_BUTTONS = 72
+/** Room left under the sculpture on a short phone, where the buttons sit beside it, in pixels. */
+const SHORT_PHONE_MARGIN = 40
 /** Height of the whole sculpture on a tall screen, as a share of the screen height. */
 const SCULPTURE_HEIGHT = 0.32
 /** Middle of the sculpture before it is moved, as a share of the screen height. */
@@ -40,9 +44,17 @@ function symbolRadius(opened: number, { width, height }: Screen): number {
   return closed * (fillsScreen / closed) ** smooth(opened)
 }
 
-function freeSpace({ width, height }: Screen, wordsEnd: number): { top: number; bottom: number } {
-  const bottom = width <= PHONE_WIDTH ? 1 - PHONE_BUTTONS / height : 1
-  return { top: Math.min(wordsEnd, 0.9), bottom }
+function shortness(height: number): number {
+  return 1 - between(height, SHORT_PHONE.from, SHORT_PHONE.to)
+}
+
+function roomBelow({ width, height }: Screen): number {
+  if (width > PHONE_WIDTH) return 0
+  return PHONE_BUTTONS - (PHONE_BUTTONS - SHORT_PHONE_MARGIN) * shortness(height)
+}
+
+function freeSpace(screen: Screen, wordsEnd: number): { top: number; bottom: number } {
+  return { top: Math.min(wordsEnd, 0.9), bottom: 1 - roomBelow(screen) / screen.height }
 }
 
 function openingShift(travel: number, screen: Screen, wordsEnd: number): [number, number] {
@@ -86,5 +98,6 @@ export function openingLayout({ progress, screen, wordsEnd }: OpeningScroll): Op
 }
 
 export function orbitView(progress: number, { width, height }: Screen): UniverseView {
-  return { scene: 'orbit', progress, shift: width < height ? [0, -0.1] : [0.17, 0] }
+  if (width >= height) return { scene: 'orbit', progress, shift: [0.17, 0] }
+  return { scene: 'orbit', progress, shift: [0, -0.1 - 0.07 * shortness(height)] }
 }

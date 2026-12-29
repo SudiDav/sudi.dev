@@ -1,4 +1,4 @@
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 22rem) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20rem) and ((min-height: 34rem) or ((max-width: 44rem) and (min-height: 28rem))) {
   .home-page:has(.journey:not([data-status='still'])) .returning-menu:not([data-back], :has([aria-expanded='true'])) .site-header { border-color: transparent; background-color: transparent; }
 
   .journey:not([data-status='still']) {
@@ -179,6 +179,25 @@
       .journey-side a { padding-block: 0.3125rem; }
       .journey-side strong { font-size: 1rem; }
       .journey-side span { font-size: 0.8125rem; }
+    }
+
+    @media (max-width: 44rem) and (max-height: 36rem), (max-width: 22rem) {
+      .journey-words h1 { font-size: 2.25rem; }
+      .journey-role { margin-top: 0.25rem; font-size: min(1.125rem, 4.9vw); }
+      .journey-invitation { margin-top: 0.625rem; font-size: 0.9375rem; line-height: 1.45; }
+      .journey-facts { margin-top: 0.625rem; font-size: 0.8125rem; }
+      .journey-actions { margin-top: 0.625rem; }
+      .journey-actions .sky-button { padding-inline: 0.75rem; }
+      .journey-actions .sky-button svg,
+      .journey-turn span { display: none; }
+      .journey-turn { width: 2.75rem; justify-content: center; padding-inline: 0; }
+      .journey-side--build { left: 28vw; text-align: right; }
+      .journey-side--improve { right: 28vw; }
+      .journey-side h2 { font-size: 1.375rem; }
+      .journey-side a { padding-block: 0.6875rem; }
+      .journey-side span { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+      .journey-steps :is(h2, h3) { font-size: 2rem; }
+      .journey-steps p { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.5; }
     }
   }
 }

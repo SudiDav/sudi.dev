@@ -12,7 +12,7 @@ type Parts = { root: HTMLElement; canvas: HTMLCanvasElement; onStatus: (status: 
 
 /** Same condition as the moving layout in journey.css. */
 const MOVING_LAYOUT =
-  '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 22rem)'
+  '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20rem) and ((min-height: 34rem) or ((max-width: 44rem) and (min-height: 28rem)))'
 /** Pointers that can rest on something without pressing it, such as a mouse. */
 const CAN_HOVER = '(hover: hover)'
 /** Distance between a planet's edge and its name, in pixels. */
